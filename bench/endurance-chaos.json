@@ -1,0 +1,31 @@
+{
+  "phase": "chaos",
+  "timestamp": "2026-12-09T19:40:45.473Z",
+  "adversarialAccuracy": {
+    "engineSource": "relate-wasm",
+    "seeds": 25,
+    "scenariosPerSeed": 40,
+    "totalScenarios": 1000,
+    "elapsedSec": 17.54,
+    "fkskyoCleanRatePct": 100,
+    "fkskyoStaleRatePct": 0,
+    "fkskyoBridgeRatePct": 100,
+    "bm25CleanRatePct": 7,
+    "bm25StaleRatePct": 76,
+    "bm25BridgeRatePct": 31,
+    "avgToonSavingsPct": 58
+  },
+  "mcpThroughputSoak": {
+    "totalCalls": 2000,
+    "elapsedSec": 15.59,
+    "callsPerSec": 128.3,
+    "validCalls": 1800,
+    "hostileRejected": 200,
+    "unexpectedErrors": 0,
+    "p50Ms": 9.14,
+    "p95Ms": 13.4,
+    "p99Ms": 14.98,
+    "startRssMb": 240.4,
+    "endRssMb": 259.6
+  }
+}

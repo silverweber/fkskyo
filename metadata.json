@@ -1,0 +1,6 @@
+{
+  "name": "Relate by Neo4j Guide & Sandbox",
+  "description": "Interactive architecture guide, live in-browser Cypher/TOON graph sandbox, and hackathon planning companion for Relate by Neo4j and the Context, Connected Hackathon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
