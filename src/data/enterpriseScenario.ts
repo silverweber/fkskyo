@@ -4,7 +4,7 @@ import type {
   ScenarioPreset,
   TemporalEdge,
   TemporalNode,
-} from './fkskyoScenarios';
+} from './fkskyoScenarios.ts';
 
 interface ClusterSpec {
   key: string;

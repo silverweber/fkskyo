@@ -1,5 +1,5 @@
-import { ENTERPRISE_SCENARIO_PRESET } from './enterpriseScenario';
-import { REAL_REPO_SCENARIO_PRESET } from './realRepoScenario';
+import { ENTERPRISE_SCENARIO_PRESET } from './enterpriseScenario.ts';
+import { REAL_REPO_SCENARIO_PRESET } from './realRepoScenario.ts';
 
 export type EntityKind = 'Agent' | 'Service' | 'Decision' | 'Incident' | 'Policy' | 'Artifact';
 

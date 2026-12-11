@@ -1,15 +1,24 @@
 # fkskyo
 
-**A bi-temporal memory compiler & ACID what-if simulator on Relate by Neo4j — tested on all 788 of Relate's own ADRs.**
+**Never cite a dead architecture decision again.**
 
-> Built for the **Relate by Neo4j Hackathon 2026 ("Context, Connected")** · GitHub topic: `relate`  
-> **Zero API keys required** for the 60-Second Proof Tour, all 3 committed `.rl` stores (`data/relate_full_adrs.rl` with all 788 real `relatedb/relate` ADRs), live Cypher 25 WASM console, CLI (`ingest-repo`, `query-rl`, `what-if`), 7-tool stdio MCP server, offline benchmark `--replay`, and `npm run verify:judge`.
+When teams and AI coding assistants search old engineering docs, normal keyword search often pulls up **outdated decisions that were already replaced**. `fkskyo` loads your Architecture Decision Records (ADRs) into a local **Relate by Neo4j** graph so it can follow replacement chains, answer what was true on any past date, and preview what breaks before you replace an active rule — all offline in milliseconds.
+
+Tested out of the box on **all 788 real ADRs** from [`relatedb/relate`](https://github.com/relatedb/relate). **No API keys, Docker, or external database needed.**
+
+> Built for the **Relate by Neo4j Hackathon 2026 ("Context, Connected")** · GitHub topic: `relate` · Licensed under [MIT](./LICENSE)
+
+### What You Can Do
+- **Verify:** Ask about any decision and see side-by-side what standard search pulls up vs. the current active rule.
+- **Time Travel & Preview Changes:** Scrub back to any past date to see what was true back then, or test replacing an active ADR to see which other docs depend on it—without modifying the database file.
+- **Cypher Lab:** Run live graph queries right in your browser or import new notes.
+- **Use on Your Own Repo:** Turn any folder of markdown ADRs into a single local `.rl` graph file, or connect it to Claude / Cursor via MCP.
 
 ---
 
-## 5-Minute Judge Quickstart (Zero API Keys)
+## Quick Start (Zero API Keys)
 
-**Prerequisites:** Node.js `>= 20` and `npm`. No external database, Docker container, or API key required.
+**You only need:** Node.js `>= 20` and `npm`.
 
 ```bash
 # 1. Clone and install
@@ -17,43 +26,43 @@ git clone https://github.com/silverweber/fkskyo.git
 cd fkskyo
 npm install
 
-# 2. Run the 1-command fresh-checkout Judge Verification Suite (0 API keys)
-#    Runs: tsc --noEmit -> npm test (37 tests) -> vite build -> offline 40-Q --replay ->
-#          live stdio MCP 7-tool round-trip -> native read-only sanity check on all 3 data/*.rl files
-npm run verify:judge
-
-# 3. Launch the interactive workbench on http://localhost:3000
-#    Opens directly on Relate's own ADRs with the 3-Step "60-Second Proof Tour" at the top
+# 2. Start the web app at http://localhost:3000
 npm run dev
 ```
 
-### Point `fkskyo` at Your Own Repo in 1 Command
+Want to verify everything in one command? Run the full automated check (type-check, 45 tests, production build, offline 40-question benchmark replay, MCP server check, and database checks):
 
-Ingest any repository's markdown ADRs (and optional git history) directly into a durable single-file native `.rl` Relate database:
+```bash
+npm run verify:judge
+```
+
+### Use `fkskyo` on Your Own Repo
+
+Point the CLI at any folder of markdown ADRs to build your own local `.rl` graph file:
 
 ```bash
 npx tsx scripts/fkskyo-cli.ts ingest-repo ./path/to/docs/adr --out ./my_repo.rl
 ```
 
-### Judge CLI Verification (Official `relate` Binary — No Node Required)
+### Query the 788-ADR Database Directly (Optional)
 
-Inspect the committed **788-ADR** native Relate store (`data/relate_full_adrs.rl`, `1016 KB`, 893 nodes / 4,899 edges) directly with the official `relate` binary:
+You can also inspect the committed `data/relate_full_adrs.rl` file (`1016 KB`, 893 nodes / 4,899 edges) straight from the official `relate` CLI:
 
 ```bash
-# 1. Traverse real multi-hop :SUPERSEDES chains (up to 4 hops) across relatedb/relate ADRs
+# Follow replacement chains across Relate's own ADRs
 relate -d data/relate_full_adrs.rl --read-only \
   "MATCH (a:ADR)-[:SUPERSEDES*1..4]->(b:ADR) RETURN a.id, b.id LIMIT 10"
 
-# 2. Verify active vs. superseded ADR counts across all 788 real ADRs
+# Count active vs. superseded ADRs
 relate -d data/relate_full_adrs.rl --read-only \
   "MATCH (a:ADR) RETURN a.status AS status, count(a) AS adrs ORDER BY adrs DESC"
 
-# 3. Inspect real :REFERENCES blast radius for ADR-0555 (36 active downstream dependents)
+# See which active ADRs depend on ADR-0555
 relate -d data/relate_full_adrs.rl --read-only \
   "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0555'}) WHERE dep.status <> 'superseded' RETURN dep.id, dep.area, dep.title LIMIT 15"
 ```
 
-*(Don't have the `relate` binary on `PATH`? Run the exact same queries through `@relate/relate` C-ABI via `npm run cli -- query-rl --db data/relate_full_adrs.rl "<CYPHER>"`.)*
+*(No `relate` CLI installed? Run the same queries with `npm run cli -- query-rl --db data/relate_full_adrs.rl "<CYPHER>"`.)*
 
 ---
 
@@ -129,7 +138,7 @@ We prefer showing real measured boundaries over hiding failure cases:
 
 ## Mandatory Disclosures (Official Rules)
 
-- **AI Coding Assistance:** AI coding assistants were used during development for scaffolding, refactoring, test generation, and documentation drafting. All architecture decisions, Cypher 25 queries, benchmark harnesses, and live verification runs were engineered, reviewed, and tested by the author during the contest period.
+- **AI Coding Assistance:** **Gemini** was the sole AI coding assistant used during development for scaffolding, UI implementation, refactoring, test generation, and documentation drafting. All architecture decisions, Cypher 25 queries, benchmark harnesses, and live verification runs were engineered, reviewed, and tested by the author during the contest period.
 - **Starter Template Origin:** The repository was initialized from Google's `aistudio-repository-template` (React + Vite + Express starter shell). All Relate database integration (`@relate/relate`, `@relate/relate-wasm`), committed `.rl` stores, bi-temporal compiler, PPR/TOON engine, ACID what-if simulator, CLI, 7-tool MCP server, and benchmarks were built from scratch for this hackathon.
 - **Optional LLM Usage:** Optional features (`/api/agent-showdown`, `/api/extract-facts`, and live baseline generation in `npm run bench:llm`) call `gemini-3.5-flash-lite` via `@google/genai` when `GEMINI_API_KEY` is provided in `.env`. All core functionality, the 60-Second Proof Tour, `npm run bench:llm -- --replay`, CLI, MCP server, and `npm run verify:judge` operate 100% locally with zero API keys.
 - **Real Data Attribution:** `data/relate_full_adrs.rl` and `data/relate_full_adrs_source.json` were compiled from the public open-source Architecture Decision Records in [`github.com/relatedb/relate`](https://github.com/relatedb/relate) (`docs/adr/*.md`, Apache-2.0).
@@ -144,3 +153,10 @@ Copy `.env.example` to `.env` only if you want to run the optional Live AI Agent
 cp .env.example .env
 # Set GEMINI_API_KEY=... (optional) and GEMINI_MODEL="gemini-3.5-flash-lite"
 ```
+
+---
+
+## License
+
+MIT License — see [`LICENSE`](./LICENSE) for details.
+

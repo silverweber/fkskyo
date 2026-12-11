@@ -4,7 +4,7 @@ import type {
   EntityKind,
   TemporalEdge,
   TemporalNode,
-} from '../data/fkskyoScenarios';
+} from '../data/fkskyoScenarios.ts';
 
 export type EdgeTemporalState = 'active' | 'superseded' | 'future' | 'unrecorded';
 

@@ -10,13 +10,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { Database, type Connection } from '@relate/relate';
-import type { EntityKind, TemporalEdge, TemporalNode } from '../data/fkskyoScenarios';
+import type { EntityKind, TemporalEdge, TemporalNode } from '../data/fkskyoScenarios.ts';
 import {
   estimateTokenCount,
   isValidIsoDate,
   scoreOkapiBM25,
   VALID_ENTITY_KINDS,
-} from './fkskyoEngine';
+} from './fkskyoEngine.ts';
 
 export const SAFE_PREDICATE_RE = /^[A-Z][A-Z0-9_]{0,63}$/;
 

@@ -10,8 +10,8 @@ import {
   searchFullRelateAdrs,
   simulateAdrSupersessionOnFullRl,
   warmFullRelateAdrIndex,
-} from './src/lib/relateNativeStore';
-import type { EntityKind, TemporalEdge, TemporalNode } from './src/data/fkskyoScenarios';
+} from './src/lib/relateNativeStore.ts';
+import type { EntityKind, TemporalEdge, TemporalNode } from './src/data/fkskyoScenarios.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -362,11 +362,13 @@ async function startServer() {
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
     console.log(`fkskyo server running on http://0.0.0.0:${port}`);
-    try {
-      warmFullRelateAdrIndex();
-    } catch {
-      // Lazy-load on first request if store is unavailable
-    }
+    setImmediate(() => {
+      try {
+        warmFullRelateAdrIndex();
+      } catch {
+        // Lazy-load on first request if store is unavailable
+      }
+    });
   });
 }
 

@@ -1,4 +1,4 @@
-import type { ScenarioPreset } from './fkskyoScenarios';
+import type { ScenarioPreset } from './fkskyoScenarios.ts';
 
 /**
  * Real-world bi-temporal ADR & Git history extracted verbatim from Neo4j's
