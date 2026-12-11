@@ -1,5 +1,5 @@
 import type { EntityKind, TemporalEdge, TemporalNode } from '../data/fkskyoScenarios';
-import { ingestFactEpisode } from './fkskyoEngine';
+import { ingestFactEpisode, isValidIsoDate } from './fkskyoEngine';
 
 export interface ParsedGitAdrFact {
   sourceName: string;
@@ -84,14 +84,18 @@ function sanitizeEntityName(raw: string, fallback = 'Entity'): string {
 }
 
 function normalizeIsoDate(raw: string | undefined, fallback: string): string {
-  if (!raw) return fallback;
+  const safeFallback = isValidIsoDate(fallback) ? fallback : '2026-12-08';
+  if (!raw) return safeFallback;
   const match = raw.match(/(\d{4}-\d{2}-\d{2})/);
-  if (match) return match[1];
+  if (match) {
+    return isValidIsoDate(match[1]) ? match[1] : safeFallback;
+  }
   const parsedMs = Date.parse(raw.trim());
   if (Number.isFinite(parsedMs)) {
-    return new Date(parsedMs).toISOString().slice(0, 10);
+    const iso = new Date(parsedMs).toISOString().slice(0, 10);
+    if (isValidIsoDate(iso)) return iso;
   }
-  return fallback;
+  return safeFallback;
 }
 
 function parseExactTimestampMs(raw: string | undefined): number | undefined {
@@ -176,22 +180,24 @@ function parseAdrSection(section: string, defaultDate: string): ParsedGitAdrFact
     },
   ];
 
-  // If the ADR explicitly declares "Supersedes: ADR-012", record a provenance supersession edge
+  // If the ADR explicitly declares "Supersedes: ADR-012", record a provenance supersession edge (blocking self-loops)
   const supersedesRaw = meta.supersedes ?? meta.replaces;
   if (supersedesRaw) {
     const oldAdr = sanitizeEntityName(supersedesRaw, 'PriorADR');
-    facts.push({
-      sourceName: targetName,
-      sourceKind: meta.policy ? 'Policy' : 'Decision',
-      predicate: 'SUPERSEDES_ADR',
-      targetName: oldAdr,
-      targetKind: 'Decision',
-      validFrom,
-      ingestedAt,
-      author,
-      evidence: `${adrCode ?? targetName} explicitly supersedes ${supersedesRaw.trim()} on ${validFrom}.`,
-      origin: 'adr-markdown',
-    });
+    if (oldAdr.toLowerCase() !== targetName.toLowerCase() && oldAdr !== (adrCode ? sanitizeEntityName(adrCode) : '')) {
+      facts.push({
+        sourceName: targetName,
+        sourceKind: meta.policy ? 'Policy' : 'Decision',
+        predicate: 'SUPERSEDES_ADR',
+        targetName: oldAdr,
+        targetKind: 'Decision',
+        validFrom,
+        ingestedAt,
+        author,
+        evidence: `${adrCode ?? targetName} explicitly supersedes ${supersedesRaw.trim()} on ${validFrom}.`,
+        origin: 'adr-markdown',
+      });
+    }
   }
 
   return facts;

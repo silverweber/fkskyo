@@ -6,23 +6,33 @@
     <title>fkskyo — Bi-Temporal Context Compiler for Relate by Neo4j</title>
     <meta
       name="description"
-      content="fkskyo combines bi-temporal fact invalidation, Personalized PageRank multi-hop retrieval, and token-budget TOON context packing for Relate by Neo4j."
+      content="fkskyo: Bi-temporal memory compiler & ACID what-if simulator on Relate by Neo4j — tested on all 788 of Relate's own ADRs."
     />
     <meta property="og:title" content="fkskyo — Bi-Temporal Context Compiler for Relate by Neo4j" />
     <meta
       property="og:description"
-      content="Bi-temporal associative context compiler for AI agents built for the Relate by Neo4j Context, Connected Hackathon."
+      content="fkskyo: Bi-temporal memory compiler & ACID what-if simulator on Relate by Neo4j — tested on all 788 of Relate's own ADRs."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fkskyo-studio-theme');
+          if (saved === 'sumi') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F6F6F3] text-[#111827] antialiased selection:bg-[#1D3B8B]/15 selection:text-[#1D3B8B]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

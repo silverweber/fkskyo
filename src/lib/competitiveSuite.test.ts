@@ -102,7 +102,7 @@ test('120-scenario seeded stress benchmark has genuine PRNG seed variance and 10
 });
 
 test('Cypher identifier hardening rejects invalid targetKind/predicates and safely aliases hyphenated IDs', async () => {
-  const inc = SCENARIO_PRESETS[0];
+  const inc = SCENARIO_PRESETS.find((s) => s.id === 'incident-triage')!;
   const badKind = ingestFactEpisode(inc.nodes, inc.edges, {
     sourceId: 'svc1',
     predicate: 'USES_CACHE',
@@ -177,7 +177,7 @@ test('real fkskyo MCP JSON-RPC 2.0 server initializes, lists 7 tools, and execut
   const payload = JSON.parse(
     ((compiledCall?.result as { content?: { text: string }[] })?.content?.[0]?.text) ?? '{}',
   );
-  assert.equal(payload.engine, 'relate-wasm');
+  assert.equal(payload.engine, '@relate/relate-wasm');
   assert.ok(String(payload.toonPayload).includes('PaymentOrchestrator'));
 
   const ingestCall = await handleMcpJsonRpc(
@@ -596,7 +596,7 @@ test('MCP server persists ingested bi-temporal facts to disk snapshot and restor
     const compiledPayload = JSON.parse(
       ((compileRes?.result as { content: Array<{ text: string }> }).content[0].text),
     ) as { toonPayload: string; engine: string };
-    assert.equal(compiledPayload.engine, 'relate-wasm');
+    assert.equal(compiledPayload.engine, '@relate/relate-wasm');
     assert.ok(
       compiledPayload.toonPayload.includes('PersistentDiskCacheV3'),
       `Expected reloaded MCP runtime to include PersistentDiskCacheV3 in TOON, got:\n${compiledPayload.toonPayload}`,
@@ -924,6 +924,96 @@ test('getFullRelateAdrLineage returns real supersession successors and reference
   assert.equal(lineage.adr.status, 'superseded');
   const successorIds = lineage.supersededBy.map((s) => s.id);
   assert.ok(successorIds.includes('ADR-0014') && successorIds.includes('ADR-0050'));
+});
+
+test('default scenario preset is real-git-history and enterprise-mesh is secondary', () => {
+  assert.equal(SCENARIO_PRESETS[0].id, 'real-git-history');
+  assert.ok(SCENARIO_PRESETS.some((s) => s.id === 'enterprise-mesh' && s.name.includes('Synthetic Enterprise Ops')));
+});
+
+test('simulateAdrSupersessionOnFullRl proves ACID ROLLBACK blast radius on ADR-0555 with untouched .rl SHA-256', async () => {
+  const { simulateAdrSupersessionOnFullRl } = await import('./relateNativeStore');
+  const res = simulateAdrSupersessionOnFullRl('ADR-0555', 'Proposed Next-Gen Cypher Planner', '2026-12-10');
+  assert.equal(res.ok, true);
+  assert.equal(res.engine, '@relate/relate');
+  assert.equal(res.rolledBackCleanly, true);
+  assert.equal(res.storeUntouched, true);
+  assert.equal(res.storeSha256Before, res.storeSha256After);
+  assert.ok(res.storeSha256Before.length === 64);
+  assert.equal(res.inTxEdgeCount, res.beforeEdgeCount + 1);
+  assert.equal(res.afterRollbackEdgeCount, res.beforeEdgeCount);
+  assert.ok(res.directDependentCount >= 30, `Expected >= 30 active dependents on ADR-0555, got ${res.directDependentCount}`);
+  assert.ok(res.executedCypher.length >= 4);
+});
+
+test('fkskyo CLI ingest-repo parses a directory of markdown ADRs into a native .rl file verified read-only', async () => {
+  const { queryNativeRlFile } = await import('./relateNativeStore');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fkskyo-ingest-repo-'));
+  const outRl = path.join(tmpDir, 'ingested.rl');
+  try {
+    fs.writeFileSync(
+      path.join(tmpDir, 'ADR-001.md'),
+      [
+        '# ADR-001: Legacy Polling Queue',
+        'Date: 2026-06-01',
+        'Status: Superseded by ADR-002',
+        'Author: Platform Team',
+        'Target: JobRunner',
+        'Decision: Use legacy database polling queue.',
+      ].join('\n'),
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(tmpDir, 'ADR-002.md'),
+      [
+        '# ADR-002: Event-Driven Stream Bus',
+        'Date: 2026-11-15',
+        'Status: Accepted',
+        'Author: Platform Team',
+        'Target: JobRunner',
+        'Supersedes: ADR-001',
+        'Decision: Replace polling queue with low-latency event stream bus.',
+      ].join('\n'),
+      'utf8',
+    );
+
+    const tsxCli = require.resolve('tsx/cli');
+    const cliScript = path.join(repoRoot, 'scripts', 'fkskyo-cli.ts');
+    const { code, stdout, stderr } = await new Promise<{ code: number | null; stdout: string; stderr: string }>(
+      (resolve, reject) => {
+        const child = spawn(process.execPath, [tsxCli, cliScript, 'ingest-repo', tmpDir, '--out', outRl], {
+          cwd: repoRoot,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+        let out = '';
+        let err = '';
+        child.stdout.on('data', (c) => {
+          out += c.toString('utf8');
+        });
+        child.stderr.on('data', (c) => {
+          err += c.toString('utf8');
+        });
+        child.on('error', reject);
+        child.on('close', (c) => resolve({ code: c, stdout: out, stderr: err }));
+      },
+    );
+
+    assert.equal(code, 0, `ingest-repo failed (${code}): ${stderr}`);
+    assert.equal(fs.existsSync(outRl), true);
+    const jsonOut = JSON.parse(stdout) as { ok: boolean; engine: string; markdownFilesScanned: number; adrsParsed: number; nodesWritten: number; edgesWritten: number };
+    assert.equal(jsonOut.ok, true);
+    assert.equal(jsonOut.engine, '@relate/relate');
+    assert.equal(jsonOut.markdownFilesScanned, 2);
+    assert.equal(jsonOut.adrsParsed, 2);
+    assert.ok(jsonOut.nodesWritten >= 2);
+    assert.ok(jsonOut.edgesWritten >= 2);
+
+    const verify = queryNativeRlFile(outRl, 'MATCH (n) RETURN count(n) AS cnt');
+    assert.equal(verify.engine, '@relate/relate');
+    assert.ok(Number(verify.rows[0]?.cnt) >= 2);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 

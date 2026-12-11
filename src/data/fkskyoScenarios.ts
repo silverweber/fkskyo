@@ -65,6 +65,7 @@ export interface ScenarioPreset {
 }
 
 export const SCENARIO_PRESETS: ScenarioPreset[] = [
+  REAL_REPO_SCENARIO_PRESET,
   {
     id: 'incident-triage',
     name: 'Incident Triage',
@@ -1021,5 +1022,4 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       },
     ],
   },
-  REAL_REPO_SCENARIO_PRESET,
 ];

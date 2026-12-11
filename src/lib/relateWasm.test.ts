@@ -27,7 +27,7 @@ test('real @relate/relate-wasm seeds all 6 scenarios via Cypher MERGE with zero 
 });
 
 test('real @relate/relate-wasm executes Cypher 25 SHORTEST 1 causal path proof', async () => {
-  const sc = SCENARIO_PRESETS[0];
+  const sc = SCENARIO_PRESETS.find((s) => s.id === 'incident-triage')!;
   await syncGraphToRelate(sc.nodes, sc.edges);
   const path = await queryShortestCausalPath('inc1', 'art1', '2026-12-08', '2026-12-08');
   assert.ok(path !== null, 'Expected a causal path from CheckoutP99Spike to QueueDrainRunbook');
@@ -37,7 +37,7 @@ test('real @relate/relate-wasm executes Cypher 25 SHORTEST 1 causal path proof',
 });
 
 test('real @relate/relate-wasm computes true bi-temporal Counterfactual Truth-Flip Diff and downstream ripple', async () => {
-  const sc = SCENARIO_PRESETS[0];
+  const sc = SCENARIO_PRESETS.find((s) => s.id === 'incident-triage')!;
   await syncGraphToRelate(sc.nodes, sc.edges);
   const diff = await queryCounterfactualDiff('2026-12-05', '2026-12-05', '2026-12-08');
   // Before discovery on Dec 5, WriteThroughCache SHIELDS LedgerPrimaryDB was believed active;
@@ -62,7 +62,7 @@ test('real @relate/relate-wasm computes true bi-temporal Counterfactual Truth-Fl
 });
 
 test('real @relate/relate-wasm active edge set matches bi-temporal engine 1:1 on normal and retroactive dates', async () => {
-  const sc = SCENARIO_PRESETS[0];
+  const sc = SCENARIO_PRESETS.find((s) => s.id === 'incident-triage')!;
   await syncGraphToRelate(sc.nodes, sc.edges);
 
   for (const [validAsOf, knownAsOf] of [
@@ -113,7 +113,7 @@ test('compliance-swarm seeds start from FraudAlert402/CardGateway and SHORTEST 1
 });
 
 test('real @relate/relate-wasm executes arbitrary Cypher 25 aggregations and catches syntax errors', async () => {
-  const sc = SCENARIO_PRESETS[0];
+  const sc = SCENARIO_PRESETS.find((s) => s.id === 'incident-triage')!;
   await syncGraphToRelate(sc.nodes, sc.edges);
 
   const deg = await executeRelateCypher(

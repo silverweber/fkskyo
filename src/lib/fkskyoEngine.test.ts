@@ -11,7 +11,7 @@ import {
   isValidIsoDate,
 } from './fkskyoEngine';
 
-const incidentScenario = SCENARIO_PRESETS[0];
+const incidentScenario = SCENARIO_PRESETS.find((s) => s.id === 'incident-triage')!;
 
 test('true bi-temporal evaluation distinguishes valid time vs system knowledge time', () => {
   // Edge e4 (BypassCacheOnRetry -> SATURATES -> LedgerPrimaryDB) was true since Dec 3,

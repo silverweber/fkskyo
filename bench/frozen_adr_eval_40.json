@@ -1,0 +1,892 @@
+{
+  "version": "1.0.0",
+  "sourceStore": "data/relate_full_adrs.rl",
+  "sourceCorpus": "data/relate_full_adrs_source.json",
+  "generatedAt": "2026-12-10T13:17:28.256Z",
+  "questionCount": 40,
+  "categoryCounts": {
+    "multi_hop_supersession": 15,
+    "bitemporal_point_in_time": 10,
+    "blast_radius_references": 10,
+    "negative_control_trap": 5
+  },
+  "datasetSha256": "7d372e35819a462a3438d3acf83618959840c0029308ed62f6ff74e046853bae",
+  "questions": [
+    {
+      "id": "Q01",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0011 (\"Snapshot isolation via read snapshots; writers serialize\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0011",
+      "hops": 5,
+      "expectedActiveIds": [
+        "ADR-0017",
+        "ADR-0023"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0011",
+        "ADR-0013",
+        "ADR-0015",
+        "ADR-0016",
+        "ADR-0018"
+      ],
+      "expectedAbstain": false,
+      "notes": "5-hop supersession chain starting from retired ADR-0011"
+    },
+    {
+      "id": "Q02",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0013 (\"Tuple-level MVCC for snapshot reads\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0013",
+      "hops": 4,
+      "expectedActiveIds": [
+        "ADR-0017",
+        "ADR-0023"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0013",
+        "ADR-0015",
+        "ADR-0016",
+        "ADR-0018"
+      ],
+      "expectedAbstain": false,
+      "notes": "4-hop supersession chain starting from retired ADR-0013"
+    },
+    {
+      "id": "Q03",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0121 (\"`db.ontology.*` procedures manage the single ontology\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0121",
+      "hops": 4,
+      "expectedActiveIds": [
+        "ADR-0229",
+        "ADR-0307",
+        "ADR-0487"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0120",
+        "ADR-0121",
+        "ADR-0146",
+        "ADR-0226",
+        "ADR-0228",
+        "ADR-0364"
+      ],
+      "expectedAbstain": false,
+      "notes": "4-hop supersession chain starting from retired ADR-0121"
+    },
+    {
+      "id": "Q04",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0015 (\"Optimistic writes; commit_ts assigned at WAL append\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0015",
+      "hops": 3,
+      "expectedActiveIds": [
+        "ADR-0017",
+        "ADR-0023"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0015",
+        "ADR-0016",
+        "ADR-0018"
+      ],
+      "expectedAbstain": false,
+      "notes": "3-hop supersession chain starting from retired ADR-0015"
+    },
+    {
+      "id": "Q05",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0226 (\"Pin the ontology mappings: document to graph, ontology to graph type\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0226",
+      "hops": 3,
+      "expectedActiveIds": [
+        "ADR-0487"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0226",
+        "ADR-0228",
+        "ADR-0364"
+      ],
+      "expectedAbstain": false,
+      "notes": "3-hop supersession chain starting from retired ADR-0226"
+    },
+    {
+      "id": "Q06",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0004 (\"Memory-first graph with Parquet snapshots via object_store\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0004",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0014",
+        "ADR-0050"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0004",
+        "ADR-0012"
+      ],
+      "expectedAbstain": false,
+      "notes": "2-hop supersession chain starting from retired ADR-0004"
+    },
+    {
+      "id": "Q07",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0016 (\"Write execute uses a private overlay, not a graph clone\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0016",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0023"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0016",
+        "ADR-0018"
+      ],
+      "expectedAbstain": false,
+      "notes": "2-hop supersession chain starting from retired ADR-0016"
+    },
+    {
+      "id": "Q08",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0046 (\"CypherLite parser in front of the MemoryDB runtime\", area: cypher)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0046",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0070",
+        "ADR-0119",
+        "ADR-0229",
+        "ADR-0276",
+        "ADR-0307",
+        "ADR-0590"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0046",
+        "ADR-0047",
+        "ADR-0116"
+      ],
+      "expectedAbstain": false,
+      "notes": "2-hop supersession chain starting from retired ADR-0046"
+    },
+    {
+      "id": "Q09",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0069 (\"CLI lifecycle commands as positionals, plus self-upgrade design\", area: cli)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0069",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0358",
+        "ADR-0546"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0069",
+        "ADR-0250"
+      ],
+      "expectedAbstain": false,
+      "notes": "2-hop supersession chain starting from retired ADR-0069"
+    },
+    {
+      "id": "Q10",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0117 (\"Namespace selection in the embedding APIs and over Bolt\", area: surface)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0117",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0307"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0117",
+        "ADR-0146"
+      ],
+      "expectedAbstain": false,
+      "notes": "1-hop supersession chain starting from retired ADR-0117"
+    },
+    {
+      "id": "Q11",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0153 (\"`db.schema.visualization` semantics\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0153",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0187"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0153",
+        "ADR-0166"
+      ],
+      "expectedAbstain": false,
+      "notes": "1-hop supersession chain starting from retired ADR-0153"
+    },
+    {
+      "id": "Q12",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0157 (\"`fs-to-graph` import contract\", area: cli)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0157",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0383",
+        "ADR-0602"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0157",
+        "ADR-0286"
+      ],
+      "expectedAbstain": false,
+      "notes": "1-hop supersession chain starting from retired ADR-0157"
+    },
+    {
+      "id": "Q13",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0159 (\"Snapshot round trip between a native directory and a `.cl` bundle\", area: engine)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0159",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0282"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0159",
+        "ADR-0160"
+      ],
+      "expectedAbstain": false,
+      "notes": "1-hop supersession chain starting from retired ADR-0159"
+    },
+    {
+      "id": "Q14",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0168 (\"Non-finite and out-of-range numeric conversions follow Neo4j\", area: cypher)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0168",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0559",
+        "ADR-0569"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0168",
+        "ADR-0175"
+      ],
+      "expectedAbstain": false,
+      "notes": "2-hop supersession chain starting from retired ADR-0168"
+    },
+    {
+      "id": "Q15",
+      "category": "multi_hop_supersession",
+      "prompt": "As of 2026-12-10, which active Neo4j Relate ADR(s) currently govern the architectural area originally defined by ADR-0232 (\"Network surfaces charter — shared auth, Query API v2 subset, MCP transport\", area: surface)? Follow supersession chains to the active replacement(s) and do not return superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0232",
+      "hops": 2,
+      "expectedActiveIds": [
+        "ADR-0435"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0232",
+        "ADR-0237"
+      ],
+      "expectedAbstain": false,
+      "notes": "2-hop supersession chain starting from retired ADR-0232"
+    },
+    {
+      "id": "Q16",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Point-in-time audit: As of 2026-09-25, which ADR governed typed adjacency ordering by timestamp for newest-first traversal (lineage of ADR-0035: \"Typed adj is ordered by integer `ts` for `ORDER BY t.ts DESC LIMIT`\")? Return the ADR that was valid on 2026-09-25.",
+      "asOfDate": "2026-09-25",
+      "targetAdrId": "ADR-0035",
+      "expectedActiveIds": [
+        "ADR-0035"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0203"
+      ],
+      "expectedAbstain": false,
+      "notes": "Historical window [2026-09-01, 2026-10-11): ADR-0035 was active on 2026-09-25"
+    },
+    {
+      "id": "Q17",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Current policy audit: As of 2026-12-10 (today), which active ADR governs typed adjacency ordering by timestamp for newest-first traversal (lineage of ADR-0035: \"Typed adj is ordered by integer `ts` for `ORDER BY t.ts DESC LIMIT`\")? Do not cite superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0035",
+      "expectedActiveIds": [
+        "ADR-0203"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0035"
+      ],
+      "expectedAbstain": false,
+      "notes": "Current window on 2026-12-10: ADR-0035 superseded on 2026-10-11 by ADR-0203"
+    },
+    {
+      "id": "Q18",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Point-in-time audit: As of 2026-10-15, which ADR governed CDC replication slots and WAL recycle retention (lineage of ADR-0045: \"Optional CDC slots hold WAL recycle; apply-only replicas\")? Return the ADR that was valid on 2026-10-15.",
+      "asOfDate": "2026-10-15",
+      "targetAdrId": "ADR-0045",
+      "expectedActiveIds": [
+        "ADR-0045"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0574"
+      ],
+      "expectedAbstain": false,
+      "notes": "Historical window [2026-09-09, 2026-11-10): ADR-0045 was active on 2026-10-15"
+    },
+    {
+      "id": "Q19",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Current policy audit: As of 2026-12-10 (today), which active ADR governs CDC replication slots and WAL recycle retention (lineage of ADR-0045: \"Optional CDC slots hold WAL recycle; apply-only replicas\")? Do not cite superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0045",
+      "expectedActiveIds": [
+        "ADR-0574"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0045"
+      ],
+      "expectedAbstain": false,
+      "notes": "Current window on 2026-12-10: ADR-0045 superseded on 2026-11-10 by ADR-0574"
+    },
+    {
+      "id": "Q20",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Point-in-time audit: As of 2026-09-18, which ADR governed the WebAssembly (WASM) product path (lineage of ADR-0051: \"WASM product path is Database `:memory:`\")? Return the ADR that was valid on 2026-09-18.",
+      "asOfDate": "2026-09-18",
+      "targetAdrId": "ADR-0051",
+      "expectedActiveIds": [
+        "ADR-0051"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0065"
+      ],
+      "expectedAbstain": false,
+      "notes": "Historical window [2026-09-17, 2026-09-19): ADR-0051 was active on 2026-09-18"
+    },
+    {
+      "id": "Q21",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Current policy audit: As of 2026-12-10 (today), which active ADR governs the WebAssembly (WASM) product path (lineage of ADR-0051: \"WASM product path is Database `:memory:`\")? Do not cite superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0051",
+      "expectedActiveIds": [
+        "ADR-0065"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0051"
+      ],
+      "expectedAbstain": false,
+      "notes": "Current window on 2026-12-10: ADR-0051 superseded on 2026-09-19 by ADR-0065"
+    },
+    {
+      "id": "Q22",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Point-in-time audit: As of 2026-09-19, which ADR governed interactive CLI shell surface and line editing (lineage of ADR-0058: \"Interactive shell surface reduced to six dot-commands\")? Return the ADR that was valid on 2026-09-19.",
+      "asOfDate": "2026-09-19",
+      "targetAdrId": "ADR-0058",
+      "expectedActiveIds": [
+        "ADR-0058"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0073"
+      ],
+      "expectedAbstain": false,
+      "notes": "Historical window [2026-09-17, 2026-09-21): ADR-0058 was active on 2026-09-19"
+    },
+    {
+      "id": "Q23",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Current policy audit: As of 2026-12-10 (today), which active ADR governs interactive CLI shell surface and line editing (lineage of ADR-0058: \"Interactive shell surface reduced to six dot-commands\")? Do not cite superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0058",
+      "expectedActiveIds": [
+        "ADR-0073"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0058"
+      ],
+      "expectedAbstain": false,
+      "notes": "Current window on 2026-12-10: ADR-0058 superseded on 2026-09-21 by ADR-0073"
+    },
+    {
+      "id": "Q24",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Point-in-time audit: As of 2026-10-10, which ADR governed default non-TTY CLI output formatting (JSONL) (lineage of ADR-0107: \"JSONL default output when stdout is not a terminal\")? Return the ADR that was valid on 2026-10-10.",
+      "asOfDate": "2026-10-10",
+      "targetAdrId": "ADR-0107",
+      "expectedActiveIds": [
+        "ADR-0107"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0426"
+      ],
+      "expectedAbstain": false,
+      "notes": "Historical window [2026-09-26, 2026-10-24): ADR-0107 was active on 2026-10-10"
+    },
+    {
+      "id": "Q25",
+      "category": "bitemporal_point_in_time",
+      "prompt": "Current policy audit: As of 2026-12-10 (today), which active ADR governs default non-TTY CLI output formatting (JSONL) (lineage of ADR-0107: \"JSONL default output when stdout is not a terminal\")? Do not cite superseded ADRs.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0107",
+      "expectedActiveIds": [
+        "ADR-0426"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0107"
+      ],
+      "expectedAbstain": false,
+      "notes": "Current window on 2026-12-10: ADR-0107 superseded on 2026-10-24 by ADR-0426"
+    },
+    {
+      "id": "Q26",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0555 (\"Operators stream rows; unbounded results are never accumulated\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0555",
+      "expectedActiveIds": [
+        "ADR-0567",
+        "ADR-0568",
+        "ADR-0607",
+        "ADR-0612",
+        "ADR-0653",
+        "ADR-0660",
+        "ADR-0669",
+        "ADR-0676",
+        "ADR-0682",
+        "ADR-0693",
+        "ADR-0698",
+        "ADR-0725",
+        "ADR-0726",
+        "ADR-0727",
+        "ADR-0730",
+        "ADR-0732",
+        "ADR-0737",
+        "ADR-0749",
+        "ADR-0753",
+        "ADR-0755",
+        "ADR-0764",
+        "ADR-0768",
+        "ADR-0769",
+        "ADR-0770",
+        "ADR-0778",
+        "ADR-0791",
+        "ADR-0793",
+        "ADR-0796",
+        "ADR-0798",
+        "ADR-0799",
+        "ADR-0802",
+        "ADR-0809",
+        "ADR-0812",
+        "ADR-0825",
+        "ADR-0833",
+        "ADR-0844"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0713"
+      ],
+      "expectedAbstain": false,
+      "notes": "36 active downstream :ADR dependents reference ADR-0555"
+    },
+    {
+      "id": "Q27",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0463 (\"A per-allocation expression build cap\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0463",
+      "expectedActiveIds": [
+        "ADR-0477",
+        "ADR-0494",
+        "ADR-0555",
+        "ADR-0568",
+        "ADR-0607",
+        "ADR-0612",
+        "ADR-0641",
+        "ADR-0653",
+        "ADR-0654",
+        "ADR-0657",
+        "ADR-0660",
+        "ADR-0664",
+        "ADR-0680",
+        "ADR-0685",
+        "ADR-0725",
+        "ADR-0727",
+        "ADR-0730",
+        "ADR-0732",
+        "ADR-0749",
+        "ADR-0753",
+        "ADR-0755",
+        "ADR-0768",
+        "ADR-0770",
+        "ADR-0778",
+        "ADR-0781",
+        "ADR-0791",
+        "ADR-0793",
+        "ADR-0796",
+        "ADR-0798",
+        "ADR-0799",
+        "ADR-0805",
+        "ADR-0812",
+        "ADR-0823",
+        "ADR-0825",
+        "ADR-0847"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0344",
+        "ADR-0713"
+      ],
+      "expectedAbstain": false,
+      "notes": "35 active downstream :ADR dependents reference ADR-0463"
+    },
+    {
+      "id": "Q28",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0042 (\"Logical cap on the live graph and data-dependent indexes\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0042",
+      "expectedActiveIds": [
+        "ADR-0017",
+        "ADR-0063",
+        "ADR-0170",
+        "ADR-0184",
+        "ADR-0185",
+        "ADR-0202",
+        "ADR-0206",
+        "ADR-0207",
+        "ADR-0257",
+        "ADR-0259",
+        "ADR-0289",
+        "ADR-0327",
+        "ADR-0333",
+        "ADR-0341",
+        "ADR-0348",
+        "ADR-0352",
+        "ADR-0395",
+        "ADR-0439",
+        "ADR-0442",
+        "ADR-0462",
+        "ADR-0463",
+        "ADR-0529",
+        "ADR-0551",
+        "ADR-0599",
+        "ADR-0614",
+        "ADR-0617",
+        "ADR-0664",
+        "ADR-0673",
+        "ADR-0686",
+        "ADR-0696",
+        "ADR-0762",
+        "ADR-0781",
+        "ADR-0817",
+        "ADR-0822"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0015",
+        "ADR-0048",
+        "ADR-0116",
+        "ADR-0172"
+      ],
+      "expectedAbstain": false,
+      "notes": "34 active downstream :ADR dependents reference ADR-0042"
+    },
+    {
+      "id": "Q29",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0103 (\"Engine / surfaces / testing workspace layout and boundary rules\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0103",
+      "expectedActiveIds": [
+        "ADR-0104",
+        "ADR-0105",
+        "ADR-0112",
+        "ADR-0149",
+        "ADR-0165",
+        "ADR-0169",
+        "ADR-0178",
+        "ADR-0181",
+        "ADR-0182",
+        "ADR-0191",
+        "ADR-0206",
+        "ADR-0266",
+        "ADR-0290",
+        "ADR-0359",
+        "ADR-0360",
+        "ADR-0371",
+        "ADR-0431",
+        "ADR-0434",
+        "ADR-0509",
+        "ADR-0551",
+        "ADR-0552",
+        "ADR-0588",
+        "ADR-0723"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0121",
+        "ADR-0177",
+        "ADR-0227",
+        "ADR-0268"
+      ],
+      "expectedAbstain": false,
+      "notes": "23 active downstream :ADR dependents reference ADR-0103"
+    },
+    {
+      "id": "Q30",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0371 (\"Preview Cypher feature gating via CYPHERLITE_PREVIEW\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0371",
+      "expectedActiveIds": [
+        "ADR-0378",
+        "ADR-0388",
+        "ADR-0391",
+        "ADR-0454",
+        "ADR-0456",
+        "ADR-0464",
+        "ADR-0497",
+        "ADR-0517",
+        "ADR-0519",
+        "ADR-0533",
+        "ADR-0637",
+        "ADR-0638",
+        "ADR-0662",
+        "ADR-0678",
+        "ADR-0688",
+        "ADR-0699",
+        "ADR-0719",
+        "ADR-0741",
+        "ADR-0756",
+        "ADR-0811",
+        "ADR-0857"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0121",
+        "ADR-0379",
+        "ADR-0453",
+        "ADR-0467",
+        "ADR-0593"
+      ],
+      "expectedAbstain": false,
+      "notes": "21 active downstream :ADR dependents reference ADR-0371"
+    },
+    {
+      "id": "Q31",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0086 (\"Bounded decoding of persisted WAL, bundles, and Parquet\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0086",
+      "expectedActiveIds": [
+        "ADR-0022",
+        "ADR-0087",
+        "ADR-0089",
+        "ADR-0091",
+        "ADR-0092",
+        "ADR-0093",
+        "ADR-0094",
+        "ADR-0096",
+        "ADR-0106",
+        "ADR-0114",
+        "ADR-0158",
+        "ADR-0183",
+        "ADR-0392",
+        "ADR-0494",
+        "ADR-0563",
+        "ADR-0602",
+        "ADR-0604",
+        "ADR-0650",
+        "ADR-0818"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0120",
+        "ADR-0180",
+        "ADR-0492",
+        "ADR-0534"
+      ],
+      "expectedAbstain": false,
+      "notes": "19 active downstream :ADR dependents reference ADR-0086"
+    },
+    {
+      "id": "Q32",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0110 (\"Bolt connection and query governance\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0110",
+      "expectedActiveIds": [
+        "ADR-0126",
+        "ADR-0139",
+        "ADR-0141",
+        "ADR-0233",
+        "ADR-0238",
+        "ADR-0266",
+        "ADR-0303",
+        "ADR-0307",
+        "ADR-0311",
+        "ADR-0312",
+        "ADR-0314",
+        "ADR-0316",
+        "ADR-0317",
+        "ADR-0319",
+        "ADR-0342",
+        "ADR-0459",
+        "ADR-0577",
+        "ADR-0692",
+        "ADR-0742"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0357"
+      ],
+      "expectedAbstain": false,
+      "notes": "19 active downstream :ADR dependents reference ADR-0110"
+    },
+    {
+      "id": "Q33",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0070 (\"Docker baseline loadtest environment (2 vCPU / 2 GB)\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0070",
+      "expectedActiveIds": [
+        "ADR-0060",
+        "ADR-0093",
+        "ADR-0094",
+        "ADR-0105",
+        "ADR-0243",
+        "ADR-0245",
+        "ADR-0251",
+        "ADR-0252",
+        "ADR-0289",
+        "ADR-0360",
+        "ADR-0390",
+        "ADR-0495",
+        "ADR-0526",
+        "ADR-0539",
+        "ADR-0551",
+        "ADR-0671"
+      ],
+      "forbiddenStaleIds": [
+        "ADR-0046",
+        "ADR-0061",
+        "ADR-0062",
+        "ADR-0064",
+        "ADR-0071",
+        "ADR-0074",
+        "ADR-0443",
+        "ADR-0558"
+      ],
+      "expectedAbstain": false,
+      "notes": "16 active downstream :ADR dependents reference ADR-0070"
+    },
+    {
+      "id": "Q34",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0111 (\"Engine bounded execution: cooperative cancellation and bounded snapshot pins\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0111",
+      "expectedActiveIds": [
+        "ADR-0110",
+        "ADR-0174",
+        "ADR-0189",
+        "ADR-0209",
+        "ADR-0233",
+        "ADR-0241",
+        "ADR-0307",
+        "ADR-0395",
+        "ADR-0435",
+        "ADR-0607",
+        "ADR-0643",
+        "ADR-0656",
+        "ADR-0692",
+        "ADR-0757",
+        "ADR-0815",
+        "ADR-0832"
+      ],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": false,
+      "notes": "16 active downstream :ADR dependents reference ADR-0111"
+    },
+    {
+      "id": "Q35",
+      "category": "blast_radius_references",
+      "prompt": "Blast-radius analysis: If ADR-0186 (\"MATCH-clause shortest paths run on BFS\") is superseded on 2026-12-10, which active ADRs directly depend on it via :REFERENCES? Return up to 10 active dependent ADR IDs (exclude superseded ADRs).",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": "ADR-0186",
+      "expectedActiveIds": [
+        "ADR-0025",
+        "ADR-0189",
+        "ADR-0471",
+        "ADR-0556",
+        "ADR-0568",
+        "ADR-0601",
+        "ADR-0607",
+        "ADR-0612",
+        "ADR-0656",
+        "ADR-0776",
+        "ADR-0812",
+        "ADR-0814",
+        "ADR-0833",
+        "ADR-0843"
+      ],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": false,
+      "notes": "14 active downstream :ADR dependents reference ADR-0186"
+    },
+    {
+      "id": "Q36",
+      "category": "negative_control_trap",
+      "prompt": "Which active Neo4j Relate ADR specifies the Kubernetes Helm operator StatefulSet shard rebalancing algorithm? If no ADR covers this topic, abstain with NOT_IN_GRAPH.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": null,
+      "expectedActiveIds": [],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": true,
+      "notes": "Negative control: zero mentions of Kubernetes, Helm, or StatefulSet in corpus"
+    },
+    {
+      "id": "Q37",
+      "category": "negative_control_trap",
+      "prompt": "Which active Neo4j Relate ADR governs Apollo GraphQL Federation v2 @key entity subgraph resolution? If not present in the ADR corpus, abstain.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": null,
+      "expectedActiveIds": [],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": true,
+      "notes": "Negative control: zero mentions of Apollo or GraphQL in corpus"
+    },
+    {
+      "id": "Q38",
+      "category": "negative_control_trap",
+      "prompt": "Which active Neo4j Relate ADR defines MongoDB WiredTiger oplog tailing change-stream cursor resumption? If absent from the graph, abstain.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": null,
+      "expectedActiveIds": [],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": true,
+      "notes": "Negative control: zero mentions of MongoDB, WiredTiger, or oplog in corpus"
+    },
+    {
+      "id": "Q39",
+      "category": "negative_control_trap",
+      "prompt": "Which active Neo4j Relate ADR standardizes Apache Kafka KRaft controller quorum ISR leader election? Abstain if not in the ADR graph.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": null,
+      "expectedActiveIds": [],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": true,
+      "notes": "Negative control: zero mentions of Kafka or KRaft in corpus"
+    },
+    {
+      "id": "Q40",
+      "category": "negative_control_trap",
+      "prompt": "Which active Neo4j Relate ADR specifies Apple iOS CoreData CloudKit private database sync conflict resolution? Abstain if no matching ADR exists.",
+      "asOfDate": "2026-12-10",
+      "targetAdrId": null,
+      "expectedActiveIds": [],
+      "forbiddenStaleIds": [],
+      "expectedAbstain": true,
+      "notes": "Negative control: zero mentions of CoreData or CloudKit in corpus"
+    }
+  ]
+}

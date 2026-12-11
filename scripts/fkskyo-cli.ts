@@ -18,6 +18,7 @@ import { ingestGitOrAdrHistory, SAMPLE_GIT_ADR_LOG } from '../src/lib/gitAdrImpo
 import {
   queryNativeRlFile,
   runTransactionalWhatIfOnRl,
+  saveGraphToRlFile,
 } from '../src/lib/relateNativeStore';
 import {
   executeRelateCypher,
@@ -45,6 +46,7 @@ const KNOWN_VALUE_FLAGS = new Set([
   'file',
   'limit',
   'db',
+  'out',
   'pred',
   'target',
   'kind',
@@ -91,26 +93,40 @@ function resolveNodeId(nodes: ReadonlyArray<{ id: string; name: string }>, idOrN
   return byName ? byName.id : raw;
 }
 
-function collectRepoAdrMarkdown(repoDir: string): string[] {
+function collectRepoAdrMarkdown(repoDir: string, maxFiles = 100): { files: string[]; chunks: string[] } {
   const candidateDirs = [
     path.join(repoDir, 'docs', 'adr'),
     path.join(repoDir, 'docs', 'adrs'),
     path.join(repoDir, 'adr'),
     path.join(repoDir, 'adrs'),
   ];
+  const filesFound: string[] = [];
   const chunks: string[] = [];
-  for (const dir of candidateDirs) {
-    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
-    const files = fs
-      .readdirSync(dir)
-      .filter((f) => f.toLowerCase().endsWith('.md'))
-      .sort()
-      .slice(0, 20);
-    for (const f of files) {
-      chunks.push(fs.readFileSync(path.join(dir, f), 'utf8'));
+
+  const scanDir = (dir: string) => {
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
+    const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const ent of entries) {
+      if (filesFound.length >= maxFiles) break;
+      if (ent.name.startsWith('.') || ent.name === 'node_modules' || ent.name === 'dist') continue;
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        scanDir(full);
+      } else if (ent.isFile() && ent.name.toLowerCase().endsWith('.md')) {
+        filesFound.push(full);
+        chunks.push(fs.readFileSync(full, 'utf8'));
+      }
     }
+  };
+
+  for (const dir of candidateDirs) {
+    scanDir(dir);
   }
-  return chunks;
+  // If user pointed directly at a docs/adr folder (or custom folder with .md files), scan it directly
+  if (filesFound.length === 0) {
+    scanDir(repoDir);
+  }
+  return { files: filesFound, chunks };
 }
 
 async function main() {
@@ -141,8 +157,101 @@ Commands:
              [--scenario ...] --src <id|name> --pred <PREDICATE> --target <Name> [--kind Policy]
   scale      Run live Relate WASM massive-scale benchmark + Deletion-Minimal Witness proof
              [--nodes 20000] [--deg 3] [--runs 8]
+  ingest-repo Scan any repo or ADR markdown directory and build a durable native .rl store via @relate/relate
+             <path-or-docs-dir> --out <file.rl> [--limit 50]
   import-git Ingest real git log + ADR Markdown from a repo (or --file / built-in sample) into Relate WASM
              [repoPath] [--file path/to/adrs.md] [--limit 30] [--budget 160] [--task "..."]`);
+    return;
+  }
+
+  if (command === 'ingest-repo') {
+    const targetInput = positional[0];
+    if (!targetInput) {
+      console.error('Usage: npx tsx scripts/fkskyo-cli.ts ingest-repo <path-or-docs-dir> --out <file.rl>');
+      process.exit(1);
+    }
+    const targetDir = path.resolve(targetInput);
+    if (!fs.existsSync(targetDir)) {
+      console.error(`Path not found: ${targetDir}`);
+      process.exit(1);
+    }
+    const outPath = path.resolve(flags.out ?? 'data/ingested_repo.rl');
+    const commitLimit = flags.limit !== undefined ? Number(flags.limit) : 50;
+    const sources: string[] = [];
+    let markdownFilesScanned = 0;
+
+    if (fs.statSync(targetDir).isFile()) {
+      sources.push(fs.readFileSync(targetDir, 'utf8'));
+      markdownFilesScanned = 1;
+    } else {
+      const scanned = collectRepoAdrMarkdown(targetDir, 150);
+      markdownFilesScanned = scanned.files.length;
+      sources.push(...scanned.chunks);
+      try {
+        const gitLog = execFileSync(
+          'git',
+          [
+            '-C',
+            targetDir,
+            'log',
+            '-n',
+            String(Math.max(1, Math.min(200, Math.floor(commitLimit)))),
+            '--date=iso-strict',
+            '--format=COMMIT|%h|%ad|%an|%s',
+            '--name-only',
+          ],
+          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+        );
+        if (gitLog.trim()) sources.push(gitLog);
+      } catch {
+        // Optional git log: directory may contain standalone ADR markdown without .git
+      }
+    }
+
+    if (sources.length === 0) {
+      console.error(`No markdown ADRs or git commits found under: ${targetDir}`);
+      process.exit(1);
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const imported = ingestGitOrAdrHistory([], [], sources.join('\n\n---\n\n'), today);
+    if (!imported.ok) {
+      console.error(`ingest-repo failed: ${imported.errors.join(' ')}`);
+      process.exit(1);
+    }
+
+    saveGraphToRlFile(outPath, 'ingested-repo', imported.nodes, imported.edges);
+    const verified = queryNativeRlFile(
+      outPath,
+      'MATCH (n) WHERE NOT n:FkskyoMeta WITH count(n) AS nodes OPTIONAL MATCH ()-[r]->() RETURN nodes, count(r) AS edges',
+    );
+    const relOut = path.relative(process.cwd(), outPath);
+    const storeBytes = fs.statSync(outPath).size;
+
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          engine: '@relate/relate',
+          sourcePath: targetDir,
+          outputStore: relOut,
+          storeSizeBytes: storeBytes,
+          markdownFilesScanned,
+          adrsParsed: imported.adrsParsed,
+          commitsParsed: imported.commitsParsed,
+          nodesWritten: imported.nodes.length,
+          edgesWritten: imported.edges.length,
+          supersededEdges: imported.supersededCount,
+          verifiedOnDisk: verified.rows[0] ?? null,
+          nextCommands: [
+            `relate -d ${relOut} --read-only "MATCH (s)-[r]->(t) RETURN s.name, type(r), t.name, r.valid_from, r.valid_until LIMIT 15"`,
+            `npx tsx scripts/fkskyo-cli.ts query-rl --db ${relOut} "MATCH (s)-[r]->(t) WHERE r.valid_until IS NULL RETURN s.name, type(r), t.name LIMIT 15"`,
+          ],
+        },
+        null,
+        2,
+      ),
+    );
     return;
   }
 
@@ -212,8 +321,8 @@ Commands:
     } else {
       const targetDir = path.resolve(positional[0] ?? '.');
       if (fs.existsSync(targetDir) && fs.statSync(targetDir).isDirectory()) {
-        const adrChunks = collectRepoAdrMarkdown(targetDir);
-        sources.push(...adrChunks);
+        const scanned = collectRepoAdrMarkdown(targetDir, 40);
+        sources.push(...scanned.chunks);
         try {
           const gitLog = execFileSync(
             'git',
@@ -234,7 +343,7 @@ Commands:
           }
           inputSource = `git-repo:${targetDir}`;
         } catch {
-          if (adrChunks.length > 0) {
+          if (scanned.chunks.length > 0) {
             inputSource = `adr-dir:${targetDir}`;
           }
         }
@@ -270,6 +379,10 @@ Commands:
       process.exit(1);
     }
     const active = await queryActiveEdgeIdsFromRelate(valid, known);
+    if (!active) {
+      console.error('Relate WASM bi-temporal query failed; refusing silent in-memory fallback.');
+      process.exit(1);
+    }
     const compiled = compileAgentContext({
       nodes: imported.nodes,
       edges: imported.edges,
@@ -278,14 +391,15 @@ Commands:
       validAsOf: valid,
       knownAsOf: known,
       tokenBudget: budget,
-      wasmActiveEdges: active?.edges ?? null,
+      wasmActiveEdges: active.edges,
     });
 
     console.log(
       JSON.stringify(
         {
           inputSource,
-          engine: compiled.engineSource,
+          engine: '@relate/relate-wasm',
+          engineSource: compiled.engineSource,
           commitsParsed: imported.commitsParsed,
           adrsParsed: imported.adrsParsed,
           nodesCreated: sync.nodesCreated,
@@ -306,7 +420,7 @@ Commands:
     return;
   }
 
-  const rawScenarioId = flags.scenario ?? 'incident-triage';
+  const rawScenarioId = flags.scenario ?? 'real-git-history';
   const scenarioId = SCENARIO_ALIASES[rawScenarioId] ?? rawScenarioId;
   const scenario = SCENARIO_PRESETS.find((s) => s.id === scenarioId);
   if (!scenario) {
@@ -336,6 +450,10 @@ Commands:
       process.exit(1);
     }
     const active = await queryActiveEdgeIdsFromRelate(valid, known);
+    if (!active) {
+      console.error('Relate WASM bi-temporal query failed; refusing silent in-memory fallback.');
+      process.exit(1);
+    }
     const compiled = compileAgentContext({
       nodes: scenario.nodes,
       edges: scenario.edges,
@@ -344,16 +462,17 @@ Commands:
       validAsOf: valid,
       knownAsOf: known,
       tokenBudget: budget,
-      wasmActiveEdges: active?.edges ?? null,
+      wasmActiveEdges: active.edges,
     });
 
     console.log(
       JSON.stringify(
         {
           scenario: scenario.id,
-          engine: compiled.engineSource,
+          engine: '@relate/relate-wasm',
+          engineSource: compiled.engineSource,
           relateWasmSyncMs: sync.elapsedMs,
-          relateActiveQueryMs: active?.elapsedMs ?? null,
+          relateActiveQueryMs: active.elapsedMs,
           nodes: scenario.nodes.length,
           edges: scenario.edges.length,
           activeEdges: compiled.activeEdgeCount,

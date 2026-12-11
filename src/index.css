@@ -1,21 +1,153 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   fkskyo — Architectural Kyoto Editorial Design System (Built From Scratch)
+   Dual Studio Themes: Daylight Washi (:root) & Moonlit Sumi (.dark)
+   60% Washi/Sumi Canvas · 30% Hairline Surfaces · 10% Sakura Lacquer Accent
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 60% Dominant Paper Canvas & Crisp Sumi Ink */
+  --bg-canvas: #FCF7F8;
+  --ink-primary: #1F0E16;
+  --ink-secondary: #5B3B4A;
+  --ink-muted: #876373;
+
+  /* 10% Sakura Lacquer Accent */
+  --sakura-primary: #C43163;
+  --sakura-deep: #961D47;
+  --sakura-soft: rgba(196, 49, 99, 0.08);
+  --sakura-border: rgba(196, 49, 99, 0.32);
+
+  /* 30% Architectural Flat-Hairline Surfaces (Single Elevation, Zero Clutter) */
+  --surface-primary: rgba(255, 252, 253, 0.90);
+  --surface-elevated: rgba(255, 253, 254, 0.96);
+  --surface-subtle: rgba(250, 241, 244, 0.68);
+  --surface-bar: rgba(252, 247, 248, 0.88);
+  --hairline: rgba(116, 46, 74, 0.14);
+  --hairline-strong: rgba(116, 46, 74, 0.26);
+  --frame-shadow: 0 20px 50px -36px rgba(48, 14, 28, 0.22);
+
+  /* Semantic Proof Tones (Always Paired With Explicit Text Labels) */
+  --fail-surface: rgba(253, 240, 243, 0.84);
+  --fail-border: rgba(180, 35, 59, 0.22);
+  --fail-ink: #B4233B;
+  --fail-strike: rgba(126, 34, 52, 0.78);
+
+  --pass-surface: rgba(238, 249, 243, 0.84);
+  --pass-border: rgba(21, 103, 62, 0.24);
+  --pass-ink: #15673E;
+
+  /* Sumi Ink Code Chamber */
+  --sumi-code: #170C12;
+  --sumi-border: rgba(249, 168, 198, 0.16);
+  --code-text: #FAF2F5;
+  --code-keyword: #F9A8C6;
+  --code-string: #86EFAC;
+  --code-muted: #A68494;
+
+  /* Atmospheric Mountain Horizon Veil (High Left Readability -> Open Right Sakura) */
+  --wallpaper-opacity: 0.94;
+  --wallpaper-bg: #FCF7F8;
+  --veil-gradient: linear-gradient(
+    98deg,
+    rgba(252, 247, 248, 0.96) 0%,
+    rgba(252, 247, 248, 0.86) 38%,
+    rgba(252, 247, 248, 0.52) 68%,
+    rgba(252, 244, 247, 0.18) 100%
+  );
+
+  /* Emil Kowalski Precision Deceleration Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 60% Nocturnal Kyoto Ink Canvas */
+  --bg-canvas: #0C070B;
+  --ink-primary: #FAF2F5;
+  --ink-secondary: #CBB0BC;
+  --ink-muted: #937684;
+
+  /* 10% Luminous Blossom Accent */
+  --sakura-primary: #EA6390;
+  --sakura-deep: #F694B5;
+  --sakura-soft: rgba(234, 99, 144, 0.14);
+  --sakura-border: rgba(246, 148, 181, 0.34);
+
+  /* 30% Smoked Sumi Architectural Surfaces */
+  --surface-primary: rgba(21, 13, 19, 0.88);
+  --surface-elevated: rgba(28, 17, 25, 0.95);
+  --surface-subtle: rgba(18, 11, 16, 0.72);
+  --surface-bar: rgba(12, 7, 11, 0.88);
+  --hairline: rgba(255, 198, 220, 0.13);
+  --hairline-strong: rgba(255, 198, 220, 0.25);
+  --frame-shadow: 0 26px 64px -32px rgba(0, 0, 0, 0.78);
+
+  /* Semantic Nocturnal High-Contrast Tones */
+  --fail-surface: rgba(66, 18, 30, 0.52);
+  --fail-border: rgba(251, 113, 133, 0.28);
+  --fail-ink: #FB7185;
+  --fail-strike: rgba(253, 164, 175, 0.84);
+
+  --pass-surface: rgba(14, 52, 34, 0.50);
+  --pass-border: rgba(74, 222, 128, 0.26);
+  --pass-ink: #4ADE80;
+
+  /* Sumi Ink Code Chamber */
+  --sumi-code: #10080E;
+  --sumi-border: rgba(249, 168, 198, 0.16);
+  --code-text: #FAF2F5;
+  --code-keyword: #F9A8C6;
+  --code-string: #86EFAC;
+  --code-muted: #987887;
+
+  /* Moonlit Kyoto Horizon Veil */
+  --wallpaper-opacity: 0.34;
+  --wallpaper-bg: #0C070B;
+  --veil-gradient: linear-gradient(
+    98deg,
+    rgba(12, 7, 11, 0.96) 0%,
+    rgba(12, 7, 11, 0.84) 40%,
+    rgba(16, 9, 15, 0.56) 70%,
+    rgba(22, 11, 20, 0.30) 100%
+  );
+}
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     font-family: var(--font-sans);
-    color: #111827;
-    background-color: #F6F6F3;
+    color: var(--ink-primary);
+    background-color: var(--bg-canvas);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
+  html.dark {
+    letter-spacing: 0.008em;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--sakura-soft);
+    color: var(--sakura-deep);
   }
 
   code, pre, kbd, samp {
@@ -23,13 +155,210 @@
   }
 }
 
+.font-editorial {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+/* ==========================================================================
+   Atmospheric Sakura Horizon & Subtle Micro-Texture
+   ========================================================================== */
+
+.sakura-horizon-wrap {
+  transition-property: transform;
+  transition-duration: 500ms;
+  transition-timing-function: var(--ease-out);
+  will-change: transform;
+}
+
+.sakura-horizon-img {
+  opacity: var(--wallpaper-opacity);
+  filter: blur(1.5px);
+  transition-property: opacity;
+  transition-duration: 280ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.washi-micro-texture {
+  opacity: 0.032;
+  background-image:
+    radial-gradient(rgba(116, 46, 74, 0.6) 0.5px, transparent 0.5px),
+    radial-gradient(rgba(116, 46, 74, 0.35) 0.5px, transparent 0.5px);
+  background-position: 0 0, 3px 3px;
+  background-size: 6px 6px;
+}
+
+.dark .washi-micro-texture {
+  opacity: 0.045;
+  background-image:
+    radial-gradient(rgba(255, 214, 229, 0.48) 0.5px, transparent 0.5px),
+    radial-gradient(rgba(255, 214, 229, 0.25) 0.5px, transparent 0.5px);
+}
+
+/* ==========================================================================
+   Architectural Surfaces (Sharp Hairlines, Single Elevation, Zero Bubble Bloat)
+   ========================================================================== */
+
+.ledger-bar {
+  background: var(--surface-bar);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ledger-frame {
+  background: var(--surface-primary);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--frame-shadow);
+}
+
+.ledger-sheet {
+  background: var(--surface-elevated);
+  border-left: 1px solid var(--hairline-strong);
+  box-shadow: -28px 0 64px -24px rgba(16, 6, 12, 0.32);
+}
+
+.ledger-modal {
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 32px 84px -24px rgba(16, 6, 12, 0.42);
+}
+
+/* ==========================================================================
+   Emil Kowalski Tactile Controls (140–180ms, Compositor-Only, Scale 0.97)
+   ========================================================================== */
+
+.btn-primary-sakura {
+  background-color: var(--sakura-primary);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  transition-property: transform, background-color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+.btn-primary-sakura:hover:not(:disabled) {
+  background-color: var(--sakura-deep);
+}
+.dark .btn-primary-sakura {
+  color: #190711;
+  font-weight: 600;
+}
+.btn-primary-sakura:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-primary-sakura:focus-visible {
+  outline: 2px solid var(--sakura-primary);
+  outline-offset: 2px;
+}
+
+.btn-hairline {
+  background-color: var(--surface-elevated);
+  color: var(--ink-primary);
+  border: 1px solid var(--hairline-strong);
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-out);
+}
+.btn-hairline:hover:not(:disabled) {
+  border-color: var(--sakura-border);
+  background-color: var(--sakura-soft);
+}
+.btn-hairline:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-hairline:focus-visible {
+  outline: 2px solid var(--sakura-primary);
+  outline-offset: 2px;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink-secondary);
+  transition-property: transform, background-color, color, opacity;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-out);
+}
+.btn-quiet:hover:not(:disabled) {
+  background-color: var(--sakura-soft);
+  color: var(--ink-primary);
+}
+.btn-quiet:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-quiet:focus-visible {
+  outline: 2px solid var(--sakura-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Calibrated Architectural Timeline Scrubber
+   ========================================================================== */
+
+input[type="range"].temporal-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--hairline-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].temporal-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sakura-primary);
+  border: 3px solid var(--bg-canvas);
+  box-shadow: 0 2px 10px rgba(196, 49, 99, 0.38);
+  cursor: grab;
+  transition-property: transform, background-color;
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-out);
+}
+
+input[type="range"].temporal-scrubber::-webkit-slider-thumb:hover {
+  background: var(--sakura-deep);
+  transform: scale(1.12);
+}
+
+input[type="range"].temporal-scrubber::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+input[type="range"].temporal-scrubber::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sakura-primary);
+  border: 3px solid var(--bg-canvas);
+  box-shadow: 0 2px 10px rgba(196, 49, 99, 0.38);
+  cursor: grab;
+}
+
+input[type="range"].temporal-scrubber:focus-visible {
+  outline: 2px solid var(--sakura-primary);
+  outline-offset: 6px;
+}
+
+/* ==========================================================================
+   Reduced Motion Compliance
+   ========================================================================== */
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .sakura-horizon-wrap {
+    transition: none !important;
+    transform: scale(1.03) !important;
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+
+  .btn-primary-sakura:active,
+  .btn-hairline:active,
+  .btn-quiet:active {
+    transform: none !important;
   }
 }

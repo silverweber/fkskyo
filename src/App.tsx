@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Moon, Sun } from 'lucide-react';
 import {
   SCENARIO_PRESETS,
   type BenchmarkQuestion,
@@ -27,15 +29,19 @@ import {
   type RelateActiveSubgraph,
   type RelateSyncSummary,
 } from './lib/relateWasm';
+import { SakuraBackdrop, type StudioTheme } from './components/SakuraBackdrop';
 import { FkskyoHeader, type WorkspaceView } from './components/FkskyoHeader';
-import { CompilerWorkbench } from './components/CompilerWorkbench';
+import { CommandPalette } from './components/CommandPalette';
 import { CompareView } from './components/CompareView';
-import { IngestView } from './components/IngestView';
+import { CompilerWorkbench } from './components/CompilerWorkbench';
 import { RelateKitView } from './components/RelateKitView';
+import { BenchmarksView } from './components/BenchmarksView';
 
-const WORKSPACE_STORAGE_KEY = 'fkskyo-workspace-state-v3';
+const WORKSPACE_STORAGE_KEY = 'fkskyo-workspace-state-v6';
+const THEME_STORAGE_KEY = 'fkskyo-studio-theme';
 
 interface PersistedWorkspace {
+  datasetId: string;
   scenarioId: string;
   nodes: TemporalNode[];
   edges: TemporalEdge[];
@@ -45,9 +51,13 @@ interface PersistedWorkspace {
   tokenBudget: number;
 }
 
-function getDefaultWorkspace(scenarioId = SCENARIO_PRESETS[0].id): PersistedWorkspace {
+function getDefaultWorkspace(
+  scenarioId = SCENARIO_PRESETS[0].id,
+  datasetId = 'relate-788',
+): PersistedWorkspace {
   const sc = SCENARIO_PRESETS.find((s) => s.id === scenarioId) ?? SCENARIO_PRESETS[0];
   return {
+    datasetId,
     scenarioId: sc.id,
     nodes: sc.nodes,
     edges: sc.edges,
@@ -70,8 +80,9 @@ function loadWorkspace(): PersistedWorkspace {
       Array.isArray(parsed.edges) &&
       parsed.nodes.length > 0
     ) {
-      const def = getDefaultWorkspace(parsed.scenarioId);
+      const def = getDefaultWorkspace(parsed.scenarioId, parsed.datasetId ?? 'relate-788');
       return {
+        datasetId: typeof parsed.datasetId === 'string' ? parsed.datasetId : 'relate-788',
         scenarioId: parsed.scenarioId,
         nodes: parsed.nodes,
         edges: parsed.edges,
@@ -82,18 +93,38 @@ function loadWorkspace(): PersistedWorkspace {
       };
     }
   } catch {
-    // Fall back cleanly to default scenario
+    // Fall back cleanly
   }
   return getDefaultWorkspace();
 }
 
+function loadInitialTheme(): StudioTheme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'sumi' || saved === 'washi') return saved;
+  } catch {
+    // Default to Daylight Washi
+  }
+  return 'washi';
+}
+
 export default function App() {
-  const [activeView, setActiveView] = useState<WorkspaceView>('compiler');
+  const [theme, setTheme] = useState<StudioTheme>(() => loadInitialTheme());
+  const [activeView, setActiveView] = useState<WorkspaceView>('verify');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [externalCompareReq, setExternalCompareReq] = useState<{
+    query: string;
+    label: string;
+    nonce: number;
+  } | null>(null);
+  const [externalWhatIfReq, setExternalWhatIfReq] = useState<{
+    adrId: string;
+    nonce: number;
+  } | null>(null);
+
   const [workspace, setWorkspace] = useState<PersistedWorkspace>(() => loadWorkspace());
   const [undoStack, setUndoStack] = useState<{ nodes: TemporalNode[]; edges: TemporalEdge[] }[]>([]);
-  const [exportedRecently, setExportedRecently] = useState(false);
 
-  // Real @relate/relate-wasm live state
   const [relateSync, setRelateSync] = useState<RelateSyncSummary | null>(null);
   const [relateSyncVersion, setRelateSyncVersion] = useState(0);
   const [relateActiveSubgraph, setRelateActiveSubgraph] = useState<RelateActiveSubgraph | null>(null);
@@ -102,10 +133,46 @@ export default function App() {
   const [counterfactualDiff, setCounterfactualDiff] = useState<CounterfactualDiffResult | null>(null);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'sumi');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+      if (paletteOpen) return;
+      const target = e.target as HTMLElement | null;
+      const isEditing =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (isEditing || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === '1') setActiveView('verify');
+      else if (e.key === '2') setActiveView('timetravel');
+      else if (e.key === '3') setActiveView('cypher');
+      else if (e.key === '4') setActiveView('benchmarks');
+      else if (e.key.toLowerCase() === 't') setTheme((prev) => (prev === 'washi' ? 'sumi' : 'washi'));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [paletteOpen]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspace));
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage errors
     }
   }, [workspace]);
 
@@ -121,12 +188,8 @@ export default function App() {
   const availableDates = useMemo(() => {
     const set = new Set(activeScenario.timelineDates);
     for (const e of workspace.edges) {
-      if (e.validFrom > activeScenario.defaultValidAsOf) {
-        set.add(e.validFrom);
-      }
-      if (e.ingestedAt > activeScenario.defaultKnownAsOf) {
-        set.add(e.ingestedAt);
-      }
+      if (e.validFrom > activeScenario.defaultValidAsOf) set.add(e.validFrom);
+      if (e.ingestedAt > activeScenario.defaultKnownAsOf) set.add(e.ingestedAt);
     }
     set.add(workspace.validAsOf);
     set.add(workspace.knownAsOf);
@@ -155,69 +218,58 @@ export default function App() {
     [workspace, activeScenario.seedNodeIds, relateActiveSubgraph],
   );
 
-  const effectiveBenchBudget = Math.max(workspace.tokenBudget, 155);
-
   const benchmarkSummary = useMemo(
     () =>
-      activeView === 'compare'
+      activeView === 'verify'
         ? runAdversarialBenchmarkSuite(
             workspace.nodes,
             workspace.edges,
             activeScenario.benchmarkQuestions,
             activeScenario.seedNodeIds,
-            effectiveBenchBudget,
+            Math.max(workspace.tokenBudget, 155),
           )
         : null,
-    [
-      activeView,
-      workspace.nodes,
-      workspace.edges,
-      activeScenario.benchmarkQuestions,
-      activeScenario.seedNodeIds,
-      effectiveBenchBudget,
-    ],
+    [activeView, workspace.nodes, workspace.edges, activeScenario.benchmarkQuestions, activeScenario.seedNodeIds, workspace.tokenBudget],
   );
 
   const artifacts = useMemo(
     () =>
-      activeView === 'kit'
-        ? generateRelateArtifacts(
-            workspace.nodes,
-            workspace.edges,
-            workspace.validAsOf,
-            workspace.knownAsOf,
-            12,
-          )
+      activeView === 'cypher'
+        ? generateRelateArtifacts(workspace.nodes, workspace.edges, workspace.validAsOf, workspace.knownAsOf, 12)
         : null,
     [activeView, workspace.nodes, workspace.edges, workspace.validAsOf, workspace.knownAsOf],
   );
 
-  // Sync live graph into real @relate/relate-wasm whenever nodes or edges change
   useEffect(() => {
     let cancelled = false;
     setRelateActiveSubgraph(null);
-    (async () => {
+    const runSync = async () => {
       const summary = await syncGraphToRelate(workspace.nodes, workspace.edges);
       if (!cancelled) {
         setRelateSync(summary);
         setRelateSyncVersion((v) => v + 1);
       }
-    })();
+    };
+    const timer =
+      relateSyncVersion === 0
+        ? window.setTimeout(() => {
+            if (!cancelled) void runSync();
+          }, 50)
+        : null;
+    if (timer === null) void runSync();
     return () => {
       cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
     };
   }, [workspace.nodes, workspace.edges]);
 
-  // Query authoritative active bi-temporal edge IDs directly from live Relate WASM
   useEffect(() => {
     if (relateSyncVersion === 0 || !relateSync?.ok) return;
     let cancelled = false;
     setRelateActiveSubgraph(null);
     (async () => {
       const activeSubgraph = await queryActiveEdgeIdsFromRelate(workspace.validAsOf, workspace.knownAsOf);
-      if (!cancelled) {
-        setRelateActiveSubgraph(activeSubgraph);
-      }
+      if (!cancelled) setRelateActiveSubgraph(activeSubgraph);
     })();
     return () => {
       cancelled = true;
@@ -228,181 +280,134 @@ export default function App() {
     () => compiled.rankedNodes.find((r) => r.isSeed)?.node.id ?? activeScenario.seedNodeIds[0],
     [compiled.rankedNodes, activeScenario.seedNodeIds],
   );
-
   const topBridgeId = useMemo(
     () => compiled.rankedNodes.find((r) => r.isBridge)?.node.id ?? activeScenario.causalTargetNodeId,
     [compiled.rankedNodes, activeScenario.causalTargetNodeId],
   );
 
-  // Execute Cypher 25 SHORTEST 1 causal path proof & Counterfactual Truth-Flip Diff inside real Relate WASM
   useEffect(() => {
     if (relateSyncVersion === 0 || !relateSync?.ok) return;
     let cancelled = false;
-
     (async () => {
       const [path, witness] = await Promise.all([
-        queryShortestCausalPath(
-          topSeedId,
-          topBridgeId,
-          workspace.validAsOf,
-          workspace.knownAsOf,
-        ),
-        proveMinimalCausalWitness(
-          topSeedId,
-          topBridgeId,
-          workspace.validAsOf,
-          workspace.knownAsOf,
-        ),
+        queryShortestCausalPath(topSeedId, topBridgeId, workspace.validAsOf, workspace.knownAsOf),
+        proveMinimalCausalWitness(topSeedId, topBridgeId, workspace.validAsOf, workspace.knownAsOf),
       ]);
-      if (cancelled) return;
-      setCausalPath(path);
-      setMinimalWitness(witness);
-
-      if (workspace.validAsOf !== workspace.knownAsOf) {
-        const earlier = workspace.validAsOf < workspace.knownAsOf ? workspace.validAsOf : workspace.knownAsOf;
-        const later = workspace.validAsOf < workspace.knownAsOf ? workspace.knownAsOf : workspace.validAsOf;
-        const diff = await queryCounterfactualDiff(workspace.validAsOf, earlier, later);
-        if (!cancelled) {
-          setCounterfactualDiff(diff);
-        }
-      } else {
-        setCounterfactualDiff(null);
+      if (!cancelled) {
+        setCausalPath(path);
+        setMinimalWitness(witness);
       }
     })();
-
     return () => {
       cancelled = true;
     };
-  }, [
-    relateSyncVersion,
-    relateSync?.ok,
-    topSeedId,
-    topBridgeId,
-    workspace.validAsOf,
-    workspace.knownAsOf,
-  ]);
+  }, [relateSyncVersion, relateSync?.ok, topSeedId, topBridgeId, workspace.validAsOf, workspace.knownAsOf]);
 
-  const handleSwitchScenario = (id: string) => {
+  useEffect(() => {
+    if (relateSyncVersion === 0 || !relateSync?.ok) return;
+    let cancelled = false;
+    const earlierKnown = workspace.validAsOf;
+    const laterKnown = availableDates[availableDates.length - 1] ?? workspace.knownAsOf;
+    (async () => {
+      const diff =
+        laterKnown > earlierKnown ? await queryCounterfactualDiff(workspace.validAsOf, earlierKnown, laterKnown) : null;
+      if (!cancelled) setCounterfactualDiff(diff);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [relateSyncVersion, relateSync?.ok, workspace.validAsOf, workspace.knownAsOf, availableDates]);
+
+  const handleSelectDataset = (datasetId: string) => {
     setUndoStack([]);
-    setWorkspace(getDefaultWorkspace(id));
+    if (datasetId === 'relate-788') setWorkspace(getDefaultWorkspace(SCENARIO_PRESETS[0].id, 'relate-788'));
+    else setWorkspace(getDefaultWorkspace(datasetId, datasetId));
+  };
+
+  const handleSwitchScenario = (scenarioId: string) => {
+    setUndoStack([]);
+    setWorkspace(getDefaultWorkspace(scenarioId, scenarioId));
   };
 
   const handleResetWorkspace = () => {
     setUndoStack([]);
-    setWorkspace(getDefaultWorkspace(workspace.scenarioId));
+    setWorkspace(getDefaultWorkspace(workspace.scenarioId, workspace.datasetId));
   };
 
-  const handleValidAsOfChange = (date: string) => {
+  const handleValidAsOfChange = (nextDate: string) => {
     setWorkspace((prev) => ({
       ...prev,
-      validAsOf: date,
-      knownAsOf: date,
+      validAsOf: nextDate,
+      knownAsOf: prev.knownAsOf === prev.validAsOf ? nextDate : prev.knownAsOf,
     }));
   };
 
   const handleTriggerRetroactiveAudit = () => {
-    const dates = activeScenario.timelineDates;
-    const retroValid =
-      dates.length >= 2 ? dates[dates.length - 2] : activeScenario.defaultValidAsOf;
-    const latestKnown = activeScenario.defaultKnownAsOf;
-    const isAlreadyRetro =
-      workspace.validAsOf === retroValid && workspace.knownAsOf === latestKnown;
-    if (isAlreadyRetro) {
-      setWorkspace((prev) => ({
-        ...prev,
-        validAsOf: activeScenario.defaultValidAsOf,
-        knownAsOf: latestKnown,
-      }));
-    } else {
-      setWorkspace((prev) => ({
-        ...prev,
-        validAsOf: retroValid,
-        knownAsOf: latestKnown,
-      }));
-    }
+    const auditDate = activeScenario.timelineDates[Math.min(2, activeScenario.timelineDates.length - 1)];
+    const latestKnown = availableDates[availableDates.length - 1] ?? activeScenario.defaultKnownAsOf;
+    setWorkspace((prev) => ({ ...prev, validAsOf: auditDate, knownAsOf: latestKnown }));
   };
 
   const handleIngestEpisode = (input: IngestEpisodeInput) => {
-    const res = ingestFactEpisode(workspace.nodes, workspace.edges, input);
-    if (!res.ok) {
-      return { ok: false, error: res.error };
-    }
+    const result = ingestFactEpisode(workspace.nodes, workspace.edges, input);
+    if (!result.ok) return { ok: false, error: result.error };
+    const ingestedAt = input.ingestedAt ?? input.validFrom;
     setUndoStack((prev) => [...prev, { nodes: workspace.nodes, edges: workspace.edges }]);
-    const effectiveKnown = input.ingestedAt || input.validFrom;
     setWorkspace((prev) => ({
       ...prev,
-      nodes: res.nodes,
-      edges: res.edges,
+      nodes: result.nodes,
+      edges: result.edges,
       validAsOf: input.validFrom > prev.validAsOf ? input.validFrom : prev.validAsOf,
-      knownAsOf: effectiveKnown > prev.knownAsOf ? effectiveKnown : prev.knownAsOf,
+      knownAsOf: ingestedAt > prev.knownAsOf ? ingestedAt : prev.knownAsOf,
     }));
-    return { ok: true, supersededCount: res.supersededEdgeIds.length };
+    return { ok: true, supersededCount: result.supersededEdgeIds.length };
   };
 
   const handleBulkIngest = (rawInput: string) => {
-    const res = ingestBulkFacts(workspace.nodes, workspace.edges, rawInput, workspace.validAsOf);
-    if (!res.ok) {
-      return { ok: false, addedCount: 0, supersededCount: 0, errors: res.errors };
-    }
+    const result = ingestBulkFacts(workspace.nodes, workspace.edges, rawInput, workspace.validAsOf);
+    if (!result.ok) return { ok: false, addedCount: 0, supersededCount: 0, errors: result.errors };
     setUndoStack((prev) => [...prev, { nodes: workspace.nodes, edges: workspace.edges }]);
-    const latestValid = res.edges.reduce(
-      (max, e) => (e.validFrom > max ? e.validFrom : max),
-      workspace.validAsOf,
-    );
-    const latestKnown = res.edges.reduce(
-      (max, e) => (e.ingestedAt > max ? e.ingestedAt : max),
-      workspace.knownAsOf,
-    );
+    const latestValid = result.edges.reduce((max, e) => (e.validFrom > max ? e.validFrom : max), workspace.validAsOf);
+    const latestKnown = result.edges.reduce((max, e) => (e.ingestedAt > max ? e.ingestedAt : max), workspace.knownAsOf);
     setWorkspace((prev) => ({
       ...prev,
-      nodes: res.nodes,
-      edges: res.edges,
+      nodes: result.nodes,
+      edges: result.edges,
       validAsOf: latestValid,
       knownAsOf: latestKnown,
     }));
-    return {
-      ok: true,
-      addedCount: res.addedCount,
-      supersededCount: res.supersededCount,
-      errors: res.errors,
-    };
+    return { ok: true, addedCount: result.addedCount, supersededCount: result.supersededCount, errors: result.errors };
   };
 
   const handleGitAdrIngest = (rawInput: string) => {
-    const res = ingestGitOrAdrHistory(workspace.nodes, workspace.edges, rawInput, workspace.validAsOf);
-    if (!res.ok) {
+    const result = ingestGitOrAdrHistory(workspace.nodes, workspace.edges, rawInput, workspace.validAsOf);
+    if (!result.ok) {
       return {
         ok: false,
-        commitsParsed: res.commitsParsed,
-        adrsParsed: res.adrsParsed,
+        commitsParsed: result.commitsParsed,
+        adrsParsed: result.adrsParsed,
         addedCount: 0,
         supersededCount: 0,
-        errors: res.errors,
+        errors: result.errors,
       };
     }
     setUndoStack((prev) => [...prev, { nodes: workspace.nodes, edges: workspace.edges }]);
-    const latestValid = res.edges.reduce(
-      (max, e) => (e.validFrom > max ? e.validFrom : max),
-      workspace.validAsOf,
-    );
-    const latestKnown = res.edges.reduce(
-      (max, e) => (e.ingestedAt > max ? e.ingestedAt : max),
-      workspace.knownAsOf,
-    );
+    const latestValid = result.edges.reduce((max, e) => (e.validFrom > max ? e.validFrom : max), workspace.validAsOf);
+    const latestKnown = result.edges.reduce((max, e) => (e.ingestedAt > max ? e.ingestedAt : max), workspace.knownAsOf);
     setWorkspace((prev) => ({
       ...prev,
-      nodes: res.nodes,
-      edges: res.edges,
+      nodes: result.nodes,
+      edges: result.edges,
       validAsOf: latestValid,
       knownAsOf: latestKnown,
     }));
     return {
       ok: true,
-      commitsParsed: res.commitsParsed,
-      adrsParsed: res.adrsParsed,
-      addedCount: res.addedCount,
-      supersededCount: res.supersededCount,
-      errors: res.errors,
+      commitsParsed: result.commitsParsed,
+      adrsParsed: result.adrsParsed,
+      addedCount: result.addedCount,
+      supersededCount: result.supersededCount,
+      errors: result.errors,
     };
   };
 
@@ -414,12 +419,7 @@ export default function App() {
   };
 
   const handleInspectBenchmarkQuestion = (q: BenchmarkQuestion) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      taskQuery: q.query,
-      validAsOf: q.validAsOf,
-      knownAsOf: q.knownAsOf,
-    }));
+    setWorkspace((prev) => ({ ...prev, taskQuery: q.query, validAsOf: q.validAsOf, knownAsOf: q.knownAsOf }));
   };
 
   const downloadTextFile = (filename: string, content: string) => {
@@ -434,23 +434,14 @@ export default function App() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch {
-      // Ignore download errors in headless test runners
+      // Ignore download errors in headless runners
     }
   };
 
   const handleExportCypher = () => {
     const resolved =
-      artifacts ??
-      generateRelateArtifacts(
-        workspace.nodes,
-        workspace.edges,
-        workspace.validAsOf,
-        workspace.knownAsOf,
-        12,
-      );
+      artifacts ?? generateRelateArtifacts(workspace.nodes, workspace.edges, workspace.validAsOf, workspace.knownAsOf, 12);
     downloadTextFile(`fkskyo_${workspace.scenarioId}_${workspace.validAsOf}.cypher`, resolved.cypherScript);
-    setExportedRecently(true);
-    window.setTimeout(() => setExportedRecently(false), 1800);
   };
 
   const handleExportSnapshot = () => {
@@ -465,20 +456,16 @@ export default function App() {
       nodes: workspace.nodes,
       edges: workspace.edges,
     };
-    downloadTextFile(
-      `fkskyo_${workspace.scenarioId}_${workspace.validAsOf}.fkskyo.json`,
-      JSON.stringify(bundle, null, 2),
-    );
+    downloadTextFile(`fkskyo_${workspace.scenarioId}_${workspace.validAsOf}.fkskyo.json`, JSON.stringify(bundle, null, 2));
   };
 
   const handleImportSnapshot = (rawJson: string): { ok: boolean; message: string } => {
     const validated = validateSnapshotPayload(rawJson);
-    if (!validated.ok || !validated.data) {
-      return { ok: false, message: validated.message };
-    }
+    if (!validated.ok || !validated.data) return { ok: false, message: validated.message };
     const { data } = validated;
     setUndoStack((prev) => [...prev, { nodes: workspace.nodes, edges: workspace.edges }]);
     setWorkspace((prev) => ({
+      datasetId: prev.datasetId,
       scenarioId: data.scenarioId ?? prev.scenarioId,
       nodes: data.nodes,
       edges: data.edges,
@@ -490,120 +477,191 @@ export default function App() {
     return { ok: true, message: validated.message };
   };
 
+  const handleToggleTheme = () => setTheme((prev) => (prev === 'washi' ? 'sumi' : 'washi'));
+
+  const handleJumpToCompareAdr = (queryText: string, displayLabel: string) => {
+    if (workspace.datasetId !== 'relate-788') handleSelectDataset('relate-788');
+    setActiveView('verify');
+    setExternalCompareReq({ query: queryText, label: displayLabel, nonce: Date.now() });
+  };
+
+  const handleJumpToWhatIfAdr = (adrId: string) => {
+    if (workspace.datasetId !== 'relate-788') handleSelectDataset('relate-788');
+    setActiveView('timetravel');
+    setExternalWhatIfReq({ adrId, nonce: Date.now() });
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F6F3] text-[#111827]">
-      <FkskyoHeader
-        activeView={activeView}
-        onSelectView={setActiveView}
-        onExportCypher={handleExportCypher}
-        exportedRecently={exportedRecently}
-      />
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="relative min-h-screen flex flex-col">
+        <SakuraBackdrop theme={theme} />
 
-      <main className="flex-1">
-        {activeView === 'compiler' && (
-          <CompilerWorkbench
-            scenarios={SCENARIO_PRESETS}
-            activeScenarioId={workspace.scenarioId}
-            onSwitchScenario={handleSwitchScenario}
-            nodes={workspace.nodes}
-            edges={workspace.edges}
-            fallbackSeedIds={activeScenario.seedNodeIds}
-            taskQuery={workspace.taskQuery}
-            onTaskQueryChange={(q) => setWorkspace((prev) => ({ ...prev, taskQuery: q }))}
-            validAsOf={workspace.validAsOf}
-            knownAsOf={workspace.knownAsOf}
-            availableDates={availableDates}
-            onValidAsOfChange={handleValidAsOfChange}
-            onKnownAsOfChange={(d) => setWorkspace((prev) => ({ ...prev, knownAsOf: d }))}
-            onTriggerRetroactiveAudit={handleTriggerRetroactiveAudit}
-            tokenBudget={workspace.tokenBudget}
-            onTokenBudgetChange={(b) => setWorkspace((prev) => ({ ...prev, tokenBudget: b }))}
-            compiled={compiled}
-            relateSync={relateSync}
-            relateActiveSubgraph={relateActiveSubgraph}
-            causalPath={causalPath}
-            minimalWitness={minimalWitness}
-            counterfactualDiff={counterfactualDiff}
-            onResetWorkspace={handleResetWorkspace}
-            onOpenIngest={() => setActiveView('ingest')}
-            onOpenCompare={() => setActiveView('compare')}
-            onCommitWhatIf={handleIngestEpisode}
+        <div className="relative z-10 min-h-screen flex flex-col">
+          <FkskyoHeader
+            activeView={activeView}
+            onSelectView={setActiveView}
+            onOpenPalette={() => setPaletteOpen(true)}
           />
-        )}
 
-        {activeView === 'compare' && benchmarkSummary && (
-          <CompareView
-            taskQuery={workspace.taskQuery}
-            nodes={workspace.nodes}
-            compiled={compiled}
-            benchmarkSummary={benchmarkSummary}
-            onInspectQuestion={handleInspectBenchmarkQuestion}
-            onReturnToCompiler={() => setActiveView('compiler')}
-          />
-        )}
+          <main className="flex-1">
+            <AnimatePresence mode="wait">
+              {activeView === 'verify' && (
+                <motion.div
+                  key="view-verify"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <CompareView
+                    activeDatasetId={workspace.datasetId}
+                    taskQuery={workspace.taskQuery}
+                    onTaskQueryChange={(q) => setWorkspace((prev) => ({ ...prev, taskQuery: q }))}
+                    nodes={workspace.nodes}
+                    compiled={compiled}
+                    benchmarkSummary={benchmarkSummary}
+                    onInspectQuestion={handleInspectBenchmarkQuestion}
+                    onOpenTimeTravel={() => setActiveView('timetravel')}
+                    onSimulateSupersession={handleJumpToWhatIfAdr}
+                    externalQueryRequest={externalCompareReq}
+                  />
+                </motion.div>
+              )}
 
-        {activeView === 'ingest' && (
-          <IngestView
-            nodes={workspace.nodes}
-            evaluatedEdges={compiled.evaluatedEdges}
-            validAsOf={workspace.validAsOf}
-            knownAsOf={workspace.knownAsOf}
-            canUndo={undoStack.length > 0}
-            onUndoLastIngest={handleUndoLastIngest}
-            onIngestEpisode={handleIngestEpisode}
-            onBulkIngest={handleBulkIngest}
-            onGitAdrIngest={handleGitAdrIngest}
-            onReturnToCompiler={() => setActiveView('compiler')}
-          />
-        )}
+              {activeView === 'timetravel' && (
+                <motion.div
+                  key="view-timetravel"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <CompilerWorkbench
+                    activeDatasetId={workspace.datasetId}
+                    scenarios={SCENARIO_PRESETS}
+                    activeScenarioId={workspace.scenarioId}
+                    onSwitchScenario={handleSwitchScenario}
+                    nodes={workspace.nodes}
+                    edges={workspace.edges}
+                    fallbackSeedIds={activeScenario.seedNodeIds}
+                    taskQuery={workspace.taskQuery}
+                    onTaskQueryChange={(q) => setWorkspace((prev) => ({ ...prev, taskQuery: q }))}
+                    validAsOf={workspace.validAsOf}
+                    knownAsOf={workspace.knownAsOf}
+                    availableDates={availableDates}
+                    onValidAsOfChange={handleValidAsOfChange}
+                    onKnownAsOfChange={(d) => setWorkspace((prev) => ({ ...prev, knownAsOf: d }))}
+                    onTriggerRetroactiveAudit={handleTriggerRetroactiveAudit}
+                    tokenBudget={workspace.tokenBudget}
+                    onTokenBudgetChange={(b) => setWorkspace((prev) => ({ ...prev, tokenBudget: b }))}
+                    compiled={compiled}
+                    relateSync={relateSync}
+                    relateActiveSubgraph={relateActiveSubgraph}
+                    causalPath={causalPath}
+                    minimalWitness={minimalWitness}
+                    counterfactualDiff={counterfactualDiff}
+                    onResetWorkspace={handleResetWorkspace}
+                    onCommitWhatIf={handleIngestEpisode}
+                    externalWhatIfRequest={externalWhatIfReq}
+                  />
+                </motion.div>
+              )}
 
-        {activeView === 'kit' && artifacts && (
-          <RelateKitView
-            validAsOf={workspace.validAsOf}
-            knownAsOf={workspace.knownAsOf}
-            relateSync={relateSync}
-            relateSyncVersion={relateSyncVersion}
-            artifacts={artifacts}
-            onDownloadCypher={handleExportCypher}
-            onDownloadFile={downloadTextFile}
-            onExportSnapshot={handleExportSnapshot}
-            onImportSnapshot={handleImportSnapshot}
-          />
-        )}
-      </main>
+              {activeView === 'cypher' && artifacts && (
+                <motion.div
+                  key="view-cypher"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <RelateKitView
+                    scenarios={SCENARIO_PRESETS}
+                    activeDatasetId={workspace.datasetId}
+                    onSelectDataset={handleSelectDataset}
+                    validAsOf={workspace.validAsOf}
+                    knownAsOf={workspace.knownAsOf}
+                    relateSync={relateSync}
+                    relateSyncVersion={relateSyncVersion}
+                    artifacts={artifacts}
+                    nodes={workspace.nodes}
+                    evaluatedEdges={compiled.evaluatedEdges}
+                    canUndo={undoStack.length > 0}
+                    onUndoLastIngest={handleUndoLastIngest}
+                    onIngestEpisode={handleIngestEpisode}
+                    onBulkIngest={handleBulkIngest}
+                    onGitAdrIngest={handleGitAdrIngest}
+                    onDownloadCypher={handleExportCypher}
+                    onDownloadFile={downloadTextFile}
+                    onExportSnapshot={handleExportSnapshot}
+                    onImportSnapshot={handleImportSnapshot}
+                  />
+                </motion.div>
+              )}
 
-      <footer className="border-t border-[#E2E4E9] bg-[#F6F6F3] py-6">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#64748B]">
-          <div>
-            <span className="font-display font-semibold text-[#111827]">fkskyo</span>
-            <span className="mx-2" aria-hidden="true">·</span>
-            <span>Powered live by @relate/relate-wasm (Relate by Neo4j · Cypher 25)</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveView('compare')}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              Benchmarks &amp; Showdown
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('ingest')}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              Git / ADR Ingest
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('kit')}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              Live Relate WASM Console
-            </button>
-          </div>
+              {activeView === 'benchmarks' && (
+                <motion.div
+                  key="view-benchmarks"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <BenchmarksView taskQuery={workspace.taskQuery} compiled={compiled} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
+
+          {/* Quiet Architectural Footer with Studio Theme Switch */}
+          <footer className="border-t" style={{ borderColor: 'var(--hairline)', backgroundColor: 'var(--surface-bar)' }}>
+            <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="flex flex-wrap items-center gap-3" style={{ color: 'var(--ink-secondary)' }}>
+                <span className="font-medium" style={{ color: 'var(--ink-primary)' }}>
+                  fkskyo
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Bi-Temporal Context Compiler for Relate by Neo4j</span>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <span className="hidden sm:inline font-mono text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+                  Keys 1–4 · ⌘K Search · T Theme
+                </span>
+                <button
+                  type="button"
+                  data-testid="theme-toggle-btn"
+                  onClick={handleToggleTheme}
+                  aria-label={theme === 'washi' ? 'Switch to Moonlit Sumi theme' : 'Switch to Daylight Washi theme'}
+                  className="btn-hairline h-8 px-3 rounded-lg inline-flex items-center gap-2 text-xs font-medium whitespace-nowrap cursor-pointer"
+                >
+                  {theme === 'washi' ? (
+                    <>
+                      <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Moonlit Sumi</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Daylight Washi</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </footer>
         </div>
-      </footer>
-    </div>
+
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onSelectView={setActiveView}
+          onJumpToCompareAdr={handleJumpToCompareAdr}
+          onJumpToWhatIfAdr={handleJumpToWhatIfAdr}
+        />
+      </div>
+    </MotionConfig>
   );
 }

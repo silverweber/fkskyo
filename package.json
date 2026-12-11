@@ -10,14 +10,16 @@
     "preview": "vite preview",
     "clean": "node -e \"import('node:fs').then(f=>{f.rmSync('dist',{recursive:true,force:true});f.rmSync('server.js',{force:true});})\"",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/lib/fkskyoEngine.test.ts src/lib/relateWasm.test.ts src/lib/competitiveSuite.test.ts",
+    "test": "tsx --test src/lib/fkskyoEngine.test.ts src/lib/relateWasm.test.ts src/lib/competitiveSuite.test.ts src/lib/hostileQa.test.ts",
     "build:store": "tsx scripts/build-relate-stores.ts",
     "bench": "tsx scripts/benchmark.ts",
     "bench:real": "tsx scripts/benchmark-real-adrs.ts",
+    "bench:llm": "tsx scripts/benchmark-llm-vs-fkskyo.ts",
     "bench:hyperscale": "tsx scripts/fkskyo-cli.ts scale --nodes 100000 --deg 6 --runs 6",
     "bench:endurance": "tsx scripts/endurance-stress.ts",
     "cli": "tsx scripts/fkskyo-cli.ts",
-    "mcp": "tsx scripts/fkskyo-mcp.ts"
+    "mcp": "tsx scripts/fkskyo-mcp.ts",
+    "verify:judge": "tsx scripts/verify-judge.ts"
   },
   "dependencies": {
     "@google/genai": "^3.8.0",
@@ -27,6 +29,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "framer-motion": "^15.0.2",
     "gpt-tokenizer": "^4.1.2",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",

@@ -1,192 +1,146 @@
 # fkskyo
 
-Time-travel memory and causal proof for AI agents—so agents stop hallucinating superseded decisions and can audit what they believed before a postmortem landed.
+**A bi-temporal memory compiler & ACID what-if simulator on Relate by Neo4j — tested on all 788 of Relate's own ADRs.**
 
-> Built for the **Relate by Neo4j Hackathon ("Context, Connected")** · Required GitHub topic: `relate` *(recommended: `relate-neo4j-hackathon`)*  
-> **Zero API keys required** for the browser workbench, 3 committed `.rl` stores (including all **788 real Neo4j Relate ADRs**), CLI, 7-tool stdio MCP server (with native `.rl` persistence + ACID `BEGIN`/`ROLLBACK` what-if simulation), live Cypher 25 console, Git/ADR importer, and scale benchmarks.
-
----
-
-## Use case
-
-AI coding, SRE, and personal assistants fail whenever operational knowledge evolves over time. Flat vector and keyword RAG treat memory like an unsorted filing cabinet:
-1. **Stale-fact hallucinations:** Retired policies, replaced cache configs, and superseded ADRs still match surface prompt keywords and leak into agent context.
-2. **Missed multi-hop fixes:** The active runbook or safety proof often sits 2–3 relationships away from the user's question (e.g., `BrowserWalkStackRisk → RelateWasmEngine → ADR0145_WasmOpfsVfs → ADR0843_StackSafe10kHop`) and shares few lexical tokens with the prompt.
-3. **No retroactive audit trail:** Overwriting a fact erases what an agent believed *before* a postmortem or regression arrived, making incident and compliance audits impossible.
-
-**fkskyo** solves this by modeling agent memory as a connected **bi-temporal graph** in Relate by Neo4j—tracking both *when a fact was true in the real world* and *when the system learned about it*—so agents receive only active, causally proven context packed into compact TOON under any strict token budget.
+> Built for the **Relate by Neo4j Hackathon 2026 ("Context, Connected")** · GitHub topic: `relate`  
+> **Zero API keys required** for the 60-Second Proof Tour, all 3 committed `.rl` stores (`data/relate_full_adrs.rl` with all 788 real `relatedb/relate` ADRs), live Cypher 25 WASM console, CLI (`ingest-repo`, `query-rl`, `what-if`), 7-tool stdio MCP server, offline benchmark `--replay`, and `npm run verify:judge`.
 
 ---
 
-## How it uses Relate
+## 5-Minute Judge Quickstart (Zero API Keys)
 
-- **Mode:** Three committed single-file `.rl` persistent stores (`data/relate_full_adrs.rl` with all **788 real `relatedb/relate` ADRs**, `data/fkskyo_enterprise.rl`, and `data/real_repo_history.rl`, built and verified via `@relate/relate`) **plus** in-memory `@relate/relate-wasm` (Cypher 25) for zero-install browser, CLI, and MCP execution.
-- **Why this mode:** Shipping committed single-file `.rl` stores lets judges and developers inspect the durable graphs directly with the `relate` CLI or `npm run cli -- query-rl`, while native `@relate/relate` powers durable `.rl` MCP persistence and ACID `conn.begin()`/`conn.rollback()` what-if simulations, and `@relate/relate-wasm` powers instant zero-setup Cypher 25 execution in the browser workbench.
-- **What the graph models:**
-  - **Operational & Decision Graphs:** Typed entities labeled `:Agent`, `:Service`, `:Decision`, `:Incident`, `:Policy`, and `:Artifact` connected by directed causal/governance edges (`IMPACTS`, `GOVERNED_BY`, `USES_CACHE`, `VERIFIED_BY`, `MITIGATED_BY`, `ACTIVATES`, `IMPLEMENTED_BY`) carrying bi-temporal properties (`valid_from`, `valid_until`, `ingested_at`, `invalidated_at`, `superseded_by`, `author`, `evidence`).
-  - **Full 788-ADR Open-Source Corpus (`data/relate_full_adrs.rl`):** All **788** `:ADR`, **7** `:Area`, and **98** `:Tag` nodes connected by **125** real `:SUPERSEDES`, **2,579** `:REFERENCES`, **788** `:IN_AREA`, and `:TAGGED_WITH` edges (**4,899** total edges) with native `ADR(id)` indexes for sub-3ms transitive supersession resolution.
-
----
-
-## Setup and run
-
-**Prerequisites:** Node.js `>= 20` and `npm`. No external database or API keys required.
+**Prerequisites:** Node.js `>= 20` and `npm`. No external database, Docker container, or API key required.
 
 ```bash
-# 1. Install dependencies
+# 1. Clone and install
+git clone https://github.com/silverweber/fkskyo.git
+cd fkskyo
 npm install
 
-# 2. Typecheck, build, and run all 34 automated tests (including all 3 .rl stores, incremental .rl writes, 788-ADR search, parameterized UNWIND & ACID rollback)
-npm run lint
-npm run build
-npm test
+# 2. Run the 1-command fresh-checkout Judge Verification Suite (0 API keys)
+#    Runs: tsc --noEmit -> npm test (37 tests) -> vite build -> offline 40-Q --replay ->
+#          live stdio MCP 7-tool round-trip -> native read-only sanity check on all 3 data/*.rl files
+npm run verify:judge
 
-# 3. Launch the interactive web workbench on http://localhost:3000
+# 3. Launch the interactive workbench on http://localhost:3000
+#    Opens directly on Relate's own ADRs with the 3-Step "60-Second Proof Tour" at the top
 npm run dev
-
-# Or run the compiled production server:
-NODE_ENV=production npm start
 ```
 
-### Inspect All 3 Committed `.rl` Stores Directly (Relate CLI or `npm run cli -- query-rl`)
+### Point `fkskyo` at Your Own Repo in 1 Command
+
+Ingest any repository's markdown ADRs (and optional git history) directly into a durable single-file native `.rl` Relate database:
 
 ```bash
-# Query ALL 788 real github.com/relatedb/relate ADRs directly in data/relate_full_adrs.rl (no separate CLI install needed)
-npm run cli -- query-rl --db data/relate_full_adrs.rl \
-  "MATCH (old:ADR {id: 'ADR-0107'})<-[:SUPERSEDES*1..5]-(curr:ADR) WHERE curr.status <> 'superseded' RETURN old.id AS retired, curr.id AS active_replacement, curr.title AS title"
-
-# Or inspect with the official Relate CLI:
-relate query --database data/real_repo_history.rl \
-  "MATCH p = SHORTEST 1 (a {id: 'rel_inc'}) (()-[r WHERE r.ingested_at <= '2026-12-10' AND r.valid_from <= '2026-12-10' AND (r.valid_until IS NULL OR r.valid_until > '2026-12-10' OR r.invalidated_at > '2026-12-10')]->()){1,5} (b {id: 'rel_adr843'}) RETURN [n IN nodes(p) | n.name] AS causal_chain, [rel IN relationships(p) | type(rel)] AS predicates"
-
-# Deterministically rebuild & verify all 3 committed .rl stores via @relate/relate
-npm run build:store
-
-# Run the real-world 94-case benchmark over all 788 Neo4j Relate ADRs (writes bench/REAL_ADR_BENCHMARK.md)
-npm run bench:real
+npx tsx scripts/fkskyo-cli.ts ingest-repo ./path/to/docs/adr --out ./my_repo.rl
 ```
 
-### Runnable CLI (`scripts/fkskyo-cli.ts`) & 7-Tool Stdio MCP Server (`scripts/fkskyo-mcp.ts`)
+### Judge CLI Verification (Official `relate` Binary — No Node Required)
+
+Inspect the committed **788-ADR** native Relate store (`data/relate_full_adrs.rl`, `1016 KB`, 893 nodes / 4,899 edges) directly with the official `relate` binary:
 
 ```bash
-# Compile bi-temporal TOON across all 6 built-in scenarios:
-# incident-triage | arch-drift | compliance-swarm | enterprise-mesh | personal-ai | real-git-history
-npm run cli -- query --scenario real-git-history --valid 2026-12-10 --known 2026-12-10 --budget 165
-npm run cli -- query --scenario enterprise-mesh --valid 2026-12-08 --known 2026-12-08 --budget 160
+# 1. Traverse real multi-hop :SUPERSEDES chains (up to 4 hops) across relatedb/relate ADRs
+relate -d data/relate_full_adrs.rl --read-only \
+  "MATCH (a:ADR)-[:SUPERSEDES*1..4]->(b:ADR) RETURN a.id, b.id LIMIT 10"
 
-# Run a rollback-safe ACID BEGIN -> SIMULATE -> ROLLBACK What-If Supersession inside @relate/relate
-npm run cli -- what-if --scenario real-git-history --src RelateWasmEngine --pred GOVERNED_BY --target ADR0900_SharedOpfsPool
+# 2. Verify active vs. superseded ADR counts across all 788 real ADRs
+relate -d data/relate_full_adrs.rl --read-only \
+  "MATCH (a:ADR) RETURN a.status AS status, count(a) AS adrs ORDER BY adrs DESC"
 
-# Run a Counterfactual Truth-Flip Diff (retroactive audit)
-npm run cli -- diff --scenario real-git-history --valid 2026-10-05 --earlier 2026-10-05 --later 2026-12-10
-
-# Execute directed Cypher 25 SHORTEST 1 causal proof (accepts node IDs OR entity names)
-npm run cli -- shortest --scenario enterprise-mesh --src RegionFailoverAlert --dst ZeroDowntimeFailoverRunbook
-
-# Ingest real git commit history & ADR Markdown from any local repo (or --file) into live Relate WASM
-npm run cli -- import-git .
+# 3. Inspect real :REFERENCES blast radius for ADR-0555 (36 active downstream dependents)
+relate -d data/relate_full_adrs.rl --read-only \
+  "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0555'}) WHERE dep.status <> 'superseded' RETURN dep.id, dep.area, dep.title LIMIT 15"
 ```
 
-Connect **fkskyo** to Claude Code, Cursor, or Codex over stdio MCP (**7 live Relate tools**: `compile_bitemporal_context`, `shortest_causal_path`, `counterfactual_truth_flip_diff`, `ingest_fact_with_supersession`, `prove_minimal_causal_witness`, `import_git_adr_history`, and **`simulate_what_if_supersession`** using real `@relate/relate` `conn.begin()`/`conn.rollback()`). Pass `--persist ./fkskyo-memory.rl` (native `.rl` persistence via `@relate/relate`!) or `.fkskyo.json`:
-
-```json
-{
-  "mcpServers": {
-    "fkskyo-relate": {
-      "command": "npx",
-      "args": ["tsx", "scripts/fkskyo-mcp.ts", "--persist", "./fkskyo-memory.rl"],
-      "env": { "FKSKYO_SCENARIO": "real-git-history" }
-    }
-  }
-}
-```
-
-### Optional AI Endpoints (`.env`)
-
-Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (plus optional `GEMINI_MODEL`, defaulting to `gemini-2.5-flash`) only if you want to run the optional **Live AI Agent Showdown** (`Compare` tab) or **Raw Prose Extractor** (`Ingest → Extract Prose` tab).
+*(Don't have the `relate` binary on `PATH`? Run the exact same queries through `@relate/relate` C-ABI via `npm run cli -- query-rl --db data/relate_full_adrs.rl "<CYPHER>"`.)*
 
 ---
 
-## Where the data lives
+## Benchmark Results
 
-| Artifact | Path | Description |
-| :--- | :--- | :--- |
-| **Full 788-ADR Relate Corpus Store** | `data/relate_full_adrs.rl` | Committed native single-file Relate store (**893 nodes / 4,899 edges**: all **788** real `github.com/relatedb/relate` ADRs, **125** `:SUPERSEDES`, **2,579** `:REFERENCES`, **7** areas, **98** tags, indexed `ADR(id)`). |
-| **Real Open-Source Relate Store** | `data/real_repo_history.rl` | Committed native single-file Relate store (**12 nodes / 14 bi-temporal edges**) built from real ADRs & git commits in `github.com/relatedb/relate` (`ADR-0009 → 0024`, `ADR-0051 → 0084 → 0145`, `ADR-0713 → 0725`, `ADR-0843` / `c121e01`, commit `02fba9f`). |
-| **Enterprise Mesh Relate Store** | `data/fkskyo_enterprise.rl` | Committed native single-file Relate store (**60 nodes / 96 bi-temporal edges**) modeling a 6-cluster multi-agent operational mesh. |
-| **Reproducible Seeds & Source** | `data/*.cypher`, `data/relate_full_adrs_source.json` | Offline-reproducible Cypher 25 `MERGE` seeds and extracted 788-ADR metadata for `npm run build:store`. |
-| **Benchmark Reports** | `bench/REAL_ADR_BENCHMARK.md`, `bench/RESULTS.md`, `bench/ENDURANCE_RESULTS.md` | Reproducible real-world 788-ADR benchmark (`npm run bench:real`), 120-scenario & hyperscale (`100K`–`250K` nodes / up to `2M` edges) reports (`npm run bench`, `npm run bench:hyperscale`, `npm run bench:endurance`). |
+All benchmarks below were executed live on **`data/relate_full_adrs.rl`** (all 788 real `github.com/relatedb/relate` ADRs) with real OpenAI **`o200k_base`** BPE token counts (`gpt-tokenizer`) and committed raw logs.
 
----
+### 1. Frozen 40-Question LLM + RAG vs. `fkskyo` Evaluation (`bench/frozen_adr_eval_40.json`)
 
-## 2-Minute Judge Walkthrough (`http://localhost:3000`)
+- **Dataset SHA-256:** `7d372e35819a462a3438d3acf83618959840c0029308ed62f6ff74e046853bae`
+- **Split:** **15** multi-hop `:SUPERSEDES*2..5` chains · **10** bi-temporal point-in-time audits (historical date vs. today) · **10** `:REFERENCES` blast-radius queries · **5** unanswerable negative-control hallucination traps
+- **Verify offline (zero API keys):** `npm run bench:llm -- --replay` *(verifies SHA-256, checks saved `bench/llm_eval_results.json`, and re-runs System D live against `data/relate_full_adrs.rl`)*
 
-1. **Live 788-ADR Relate Explorer (`Compare` tab):** Search all **788 real Neo4j Relate ADRs** live against `data/relate_full_adrs.rl` (zero API keys), compare **Metadata-Filtered BM25 (`status != 'superseded'`)** against Relate `:SUPERSEDES` traversal on vocabulary-drift cases (`ADR-0004 → ADR-0014/ADR-0050`, `ADR-0011 → ADR-0017/ADR-0023`), flip the `validAsOf` date (`2026-09-15` → `2026-12-10`) to watch `ADR-0107` transition from active to superseded, and click any ADR to inspect live `:SUPERSEDES` and `:REFERENCES` lineage.
-2. **Retroactive Audit & ACID What-If Rollback (`Compiler` tab):** Select **Relate ADRs (Real)**, click **Retroactive Audit** (`valid = 2026-10-05`, `known = 2026-12-10`) to view the Counterfactual Truth-Flip Diff, then click any active edge → **Simulate What-If Supersession** → **Verify Native Relate ACID Rollback** to execute a live `@relate/relate` `BEGIN → SIMULATE → ROLLBACK` transaction receipt right from the browser.
-3. **60-Node Enterprise Mesh (`Compiler` tab):** Click **02. Inspect 60N Mesh & Minimal Witness** to see Relate WASM prune 96 edges down to a verified 3-edge minimal causal witness (`−96.88%`) and pack compact TOON under a strict real `o200k_base` BPE token ceiling.
-4. **Live Cypher 25 Console (`Relate Kit` tab):** Run arbitrary Cypher 25 directly inside the embedded browser Relate WASM engine or export `.cypher`, `.fkskyo.json`, Python SDK, and MCP configs.
+| Metric (Frozen 40-Question Real Relate ADR Eval) | Baseline A: Top-5 BM25 → `gemini-3.5-flash-lite` | Baseline B: Filtered BM25 (`status != superseded`) → `gemini-3.5-flash-lite` | Baseline C: `gemini-3.5-flash-lite` Ad-Hoc Cypher on `.rl` | **System D: `fkskyo` Deterministic Relate Compiler (Cypher 25 + TOON)** |
+| :--- | ---: | ---: | ---: | ---: |
+| **Clean Pass Rate** *(overall 40 Qs)* | 35.0% (14/40) | 17.5% (7/40) | 50.0% (20/40) | **95.0% (38/40)** |
+| **Stale Superseded ADR Leak Rate** | 0% (0/40) | 0% (0/40) | 0% (0/40) | **0% (0/40)** |
+| **Multi-Hop `:SUPERSEDES*` (15 Qs)** | 6.7% (1/15) | 0% (0/15) | 0% (0/15) | **100% (15/15)** |
+| **Bi-Temporal Point-in-Time (10 Qs)** | 80.0% (8/10) | 20.0% (2/10) | 50.0% (5/10) | **100% (10/10)** |
+| **Blast-Radius `:REFERENCES` (10 Qs)** | 0% (0/10) | 0% (0/10) | 100% (10/10) | **100% (10/10)** |
+| **Trap / Abstention Accuracy (5 Qs)** | **100% (5/5)** | **100% (5/5)** | **100% (5/5)** | 60.0% (3/5)* |
+| **Mean Prompt Tokens** *(`o200k_base` BPE)* | 586 tok | 582 tok | 291 tok | **164 tok (TOON, −72% vs. RAG)** |
+| **Latency (p50 / p95)** | 764.71 / 6003.97 ms | 828.46 / 7437.81 ms | 1589.38 / 9063.62 ms | **0.70 / 11.43 ms** |
 
----
+*\*Why System D missed 2/5 negative-control traps and why Baselines B & C failed multi-hop/time-travel is documented transparently in **Honest Limits** below.*
 
-## Architecture & Real Relate Engine Findings
+### 2. Exhaustive 94-ADR Superseded Retrieval Benchmark (`npm run bench:real`)
 
-Under the hood, **fkskyo** runs a 4-stage pipeline inside Relate (with **100% parameterized `UNWIND $rows` Cypher** across both `@relate/relate-wasm` and native `@relate/relate`, plus **true incremental ACID `.rl` transactions** via `appendFactToRlFile` on MCP writes):
-1. **Bi-Temporal Cypher 25 Filter:** Parameterized queries (`$valid`, `$known`) filter active edges inside Relate without dropping historical lineage.
-2. **Cypher 25 `SHORTEST 1` & Iterative Deletion-Minimal Witness:** Proves shortest temporally valid causal reachability, then iteratively tests edge removals (`r.id IN $keptIds`) to prune redundant active edges while proving every remaining witness edge is necessary.
-3. **Directed Personalized PageRank (PPR):** Weights forward causal edges (`1.0`) and reverse context edges (`0.55`) to surface 2–3 hop mitigation bridges missed by surface keyword matching.
-4. **Exact-Ceiling Real BPE TOON Packer:** Counts tokens using OpenAI’s real **`o200k_base`** BPE tokenizer (`gpt-tokenizer`, zero regex heuristics) and packs active facts strictly within any token cap (**−12% to −18% fewer real BPE tokens** than minified 5-field JSON).
+Across **all 94 real superseded ADRs** with an active transitive successor in `data/relate_full_adrs.rl` (`bench/REAL_ADR_BENCHMARK.md`):
 
-> **Real Relate Query-Planner Finding (`3,765×` Speedup at 2M Edges):**  
-> While endurance-testing `@relate/relate-wasm` up to **250,000 nodes / 1,999,985 bi-temporal edges** (`bench/ENDURANCE_RESULTS.md`), we found that `WHERE s.id IN $clusterIds` fell back to a full edge scan (**`7,078 ms`**), whereas rewriting to an indexed `MATCH (s:Entity {id: $seed})` seek dropped p50 latency to **`1.88 ms`** (**3,765× faster**) with **0 stale leaks** and **0 WASM traps** across **15,091 nonstop soak queries** (`+4.4 MB` RSS delta over 4 minutes).
-
----
-
-## Benchmarks: Real Open-Source Graph + Controlled Synthetic Stress Suite
-
-### 1. Real-World 3-Way Corpus Benchmark: All 788 Neo4j Relate ADRs (`data/relate_full_adrs.rl`)
-Evaluated directly against **`data/relate_full_adrs.rl`** (`readOnly: true` via `@relate/relate`) across all **94 real superseded ADRs** in `github.com/relatedb/relate`, scored against an **independent raw-frontmatter oracle** (`data/relate_full_adrs_source.json`) with **real OpenAI `o200k_base` BPE tokens** (`gpt-tokenizer`) (`npm run bench:real`, full breakdown in `bench/REAL_ADR_BENCHMARK.md`):
-
-Even when flat RAG adds a `WHERE status != 'superseded'` metadata filter to block stale leaks, it **still misses 34 of 94 real replacements (36.2%)** whenever terminology shifts across ADR versions (e.g., `ADR-0004` Parquet snapshots → `ADR-0014` WAL materialization; `ADR-0011` snapshot isolation → `ADR-0017`/`ADR-0023`), whereas Relate’s transitive `:SUPERSEDES` traversal resolves all 94/94 in `2.65 ms` p50:
-
-| Metric (All 94 Real Superseded Neo4j Relate ADRs) | Unfiltered BM25 (top-5) | Metadata-Filtered BM25 (`status != 'superseded'`, top-5) | **fkskyo (`data/relate_full_adrs.rl` + Transitive `SUPERSEDES` + TOON)** |
+| Metric (All 94 Real Superseded Neo4j Relate ADRs) | Unfiltered BM25 (top-5) | Metadata-Filtered BM25 (`status != 'superseded'`, top-5) | **fkskyo (`data/relate_full_adrs.rl` + Transitive `:SUPERSEDES` + TOON)** |
 | :--- | ---: | ---: | ---: |
-| **Clean Pass Rate** *(active successor found & 0 retired ADRs leaked)* | 0% (0/94) | **63.8% (60/94)** | **100% (94/94)** |
-| **Stale Superseded ADR Leak Rate** | 100% (94/94) | **0% (0/94)** | **0% (0/94)** |
-| **Active Replacement Recall** *(survives vocabulary drift)* | 51.1% (48/94) | **63.8% (60/94)** | **100% (94/94)** |
-| **Live `@relate/relate` Cypher 25 Latency (p50 / p95)** | — | — | **2.65 ms / 3.73 ms** |
-| **Avg Context Size (Real `o200k_base` BPE Tokens)** | 217 tok (JSON) | 217 tok (JSON) | **178 tok TOON (−18%)** |
+| **Clean Pass Rate** *(active successor found & 0 stale leaked)* | 0% (0/94) | 63.8% (60/94) | **100% (94/94)** |
+| **Stale Superseded ADR Leak Rate** | 100% (94/94) | 0% (0/94) | **0% (0/94)** |
+| **Native `@relate/relate` Latency (p50 / p95)** | — | — | **2.65 ms / 3.73 ms** |
+| **Avg Context Size (`o200k_base` BPE)** | 217 tok (JSON) | 217 tok (JSON) | **178 tok TOON (−18%)** |
 
-### 2. Controlled Synthetic Stress Suite (120 Randomized Graphs — Seeds `7`, `11`, `202`)
-Reproducible via `npm run bench` (`bench/RESULTS.md`, live `@relate/relate-wasm`, real `o200k_base` BPE tokens):
+### 3. Scale & Endurance Highlights (`bench/RESULTS.md` & `bench/ENDURANCE_RESULTS.md`)
 
-| Metric (Controlled Synthetic Stress Suite) | Okapi BM25 Flat RAG (`k1=1.5, b=0.75`) | **fkskyo (Relate WASM + PPR + TOON)** |
-| :--- | ---: | ---: |
-| **Clean Pass Rate (120 scenarios)** | 8% (9/120) | **100% (120/120)** |
-| **Stale Hallucination Leak Rate** | 78% (94/120) | **0% (0/120)** |
-| **Multi-Hop Bridge Recall** | 33% (40/120) | **100% (120/120)** |
-| **Real `o200k_base` BPE Savings vs. Compact 5-Field JSON** | 0% | **−12% BPE tokens** |
-
-### 3. Connected Multi-Path Hyperscale Ladder (`npm run bench` & `npm run bench:hyperscale`)
-
-| Scale Tier (`@relate/relate-wasm v1.6.0`) | Live Relate Graph | Stale Edges | 3-Hop Ego p50 | `SHORTEST 1` p50 | Truth-Flip Diff p50 | TOON (Leaks) | Iterative Deletion-Minimal Witness |
-| :--- | :---: | ---: | ---: | ---: | ---: | :---: | :---: |
-| Mid-Scale Connected (`npm run bench`) | **1,000N / 3,020E** | 753 | `2.01ms` | `1.45ms` | `2.25ms` | 108 tok (**0** leaks) | **3E** (6 DAG → −3 pruned, `99.90066%` cut) |
-| Enterprise Connected (`npm run bench`) | **10,000N / 30,020E** | 7,503 | `3.17ms` | `1.85ms` | `2.73ms` | 108 tok (**0** leaks) | **3E** (6 DAG → −3 pruned, `99.99001%` cut) |
-| Hyperscale Connected (`npm run bench`) | **50,000N / 150,020E** | 37,503 | **`1.83ms`** | **`1.09ms`** | **`1.37ms`** | 108 tok (**0** leaks) | **3E** (6 DAG → −3 pruned, **`99.998%`** cut in `11.32ms`) |
-| **Extreme Hyperscale (`npm run bench:hyperscale`)** | **100,000N / 599,999E** | **149,998** | **`2.61ms`** | **`1.36ms`** | **`1.81ms`** | 108 tok (**0** leaks) | **3E** (6 DAG → −3 pruned, **`99.9995%`** cut in `26.71ms`) |
-
-*(See `bench/ENDURANCE_RESULTS.md` for the 250,000-node / 1,999,985-edge stress run and 4-minute nonstop soak report via `npm run bench:endurance`.)*
+- **250,000 nodes / 1,999,985 bi-temporal edges** in `@relate/relate-wasm`: indexed 3-hop ego extraction stayed flat at **`1.46 ms` p50** and Counterfactual Truth-Flip Diff at **`1.88 ms` p50** with **0 stale leaks** across **15,091 nonstop soak queries** (`+4.4 MB` RSS over 4 minutes).
+- **Real Query-Planner Finding (`3,765×` Speedup):** Replacing `WHERE s.id IN $clusterIds` (which triggered a `7,078 ms` scan at 1.26M edges) with indexed `MATCH (s:Entity {id: $seed})` dropped p50 latency to **`1.88 ms`**.
 
 ---
 
-## Repository Layout
+## How Relate Is Used
 
-- `data/` — Committed native single-file Relate stores (`relate_full_adrs.rl`, `fkskyo_enterprise.rl`, `real_repo_history.rl`), Cypher 25 seeds (`*.cypher`), and 788-ADR source metadata.
-- `scripts/build-relate-stores.ts` & `scripts/benchmark-real-adrs.ts` — Deterministic `@relate/relate` builder (`npm run build:store`) and real 788-ADR benchmark (`npm run bench:real`).
-- `src/lib/relateNativeStore.ts` — Native `@relate/relate` C-ABI `.rl` persistence, read-only query runner, and ACID `BEGIN`/`ROLLBACK` What-If simulator.
-- `src/lib/relateWasm.ts` — Embedded `@relate/relate-wasm` driver (Cypher 25 `MERGE`, bi-temporal filter, directed `SHORTEST 1`, Counterfactual Truth-Flip Diff, Deletion-Minimal Witness, live Console).
-- `src/lib/fkskyoEngine.ts` — Directed PPR, exact-ceiling TOON packer, Okapi BM25 baseline, non-destructive supersession, bulk ingest, and artifact generator.
-- `src/data/realRepoScenario.ts`, `src/data/enterpriseScenario.ts`, & `src/data/realAdrBenchmarkSnapshot.ts` — Real `github.com/relatedb/relate` datasets and live-generated 788-ADR benchmark snapshot.
-- `src/lib/gitAdrImporter.ts` — Pure bi-temporal parser for real `git log` history and ADR Markdown with chronological supersession.
-- `scripts/fkskyo-cli.ts` & `scripts/fkskyo-mcp.ts` — Executable Relate CLI (`query-rl`, `what-if`, `query`, `diff`, `shortest`, `import-git`, `scale`) and 7-tool JSON-RPC 2.0 stdio MCP server (with native `.rl` persistence & ACID rollback simulation).
-- `server.ts` — Express + Vite server hosting the web workbench and optional Gemini endpoints (`/api/agent-showdown`, `/api/extract-facts`).
+Zero silent in-memory JS fallbacks: every UI surface, CLI command, and MCP response explicitly badges whether it executed on native **`@relate/relate`** (`.rl` C-ABI) or in-browser **`@relate/relate-wasm`**, and every UI screen includes a collapsible **Inspect Cypher** drawer showing the exact live Cypher 25 query executed.
+
+| Relate Feature | Where `fkskyo` Uses It | Concrete Code / Artifact |
+| :--- | :--- | :--- |
+| **Native C-ABI `.rl` Stores** | 3 committed single-file `.rl` databases (`relate_full_adrs.rl`, `real_repo_history.rl`, `fkskyo_enterprise.rl`), read-only explorer, `ingest-repo`, incremental ACID writes | `src/lib/relateNativeStore.ts`, `data/*.rl`, `scripts/build-relate-stores.ts` |
+| **In-Browser `@relate/relate-wasm`** | Zero-install browser graph sync, live bi-temporal filtering, interactive Cypher 25 console, and 60-Second Proof Tour | `src/lib/relateWasm.ts`, `src/components/ProofTourBar.tsx`, `src/components/RelateKitView.tsx` |
+| **Cypher 25 `UNWIND` & Variable-Length Paths** | Parameterized `UNWIND $rows` ingestion (safe against quotes/backslashes/injection), transitive `<-[:SUPERSEDES*1..6]-` chains, and directed `SHORTEST 1` causal path proofs | `src/lib/relateWasm.ts`, `src/lib/relateNativeStore.ts` |
+| **Native Indexes** | `CREATE INDEX adr_id_idx FOR (a:ADR) ON (a.id)` and `CREATE INDEX entity_id_idx FOR (n:Entity) ON (n.id)` enabling sub-3 ms indexed seeks up to 2M edges | `scripts/build-relate-stores.ts`, `src/lib/scaleBenchmark.ts` |
+| **ACID `BEGIN` / `ROLLBACK` What-If** | Zero-mutation supersession blast-radius simulation: inserts proposed replacement inside `conn.begin()`, measures `:REFERENCES` impact + edge delta, executes `conn.rollback()`, and returns a verified SHA-256 untouched-store receipt | `simulateAdrSupersessionOnFullRl` & `runTransactionalWhatIfOnRl` in `src/lib/relateNativeStore.ts`, `POST /api/relate-adrs/what-if` |
+| **7-Tool Stdio MCP Server** | Connects Claude Code / Cursor / Codex via JSON-RPC 2.0 (`compile_bitemporal_context`, `shortest_causal_path`, `counterfactual_truth_flip_diff`, `ingest_fact_with_supersession`, `prove_minimal_causal_witness`, `import_git_adr_history`, `simulate_what_if_supersession`) with native `.rl` persistence (`--persist ./memory.rl`) | `scripts/fkskyo-mcp.ts` |
+
+---
+
+## Honest Limits & Engineering Tradeoffs
+
+We prefer showing real measured boundaries over hiding failure cases:
+
+1. **Lexical BM25 Seed Collisions on Out-of-Domain Traps (`60%` [3/5] vs. LLM `100%` [5/5]):** In our frozen 40-question eval, `fkskyo` scored **100% (35/35)** on every in-graph multi-hop, bi-temporal, and blast-radius question, but failed **2 of 5** unanswerable negative-control traps because single-token BM25 overlap matched `"Apache Kafka"` → `ADR-0055` (*"MemoryDB is licensed under Apache License 2.0"*) and `"resolution"` → `ADR-0340` (*"Zone resolution at a UTC instant"*). Pure lexical seed matching is fast (`0.7 ms`) and deterministic, but needs a multi-token coverage gate or lightweight semantic verifier for strict out-of-domain abstention.
+2. **Why Ad-Hoc LLM Cypher (Baseline C) Scored `50%` (20/40) and Filtered RAG (Baseline B) Scored `17.5%` (7/40):**
+   - Even with the exact schema in its prompt, `gemini-3.5-flash-lite` reversed `:SUPERSEDES` direction (`(start)-[:SUPERSEDES*0..]->(active)` instead of `<-[:SUPERSEDES*1..6]-`) on **all 15** multi-hop questions (`0/15`) and produced **3** Cypher execution errors across 40 queries.
+   - Static metadata filtering (`status != 'superseded'`) broke point-in-time historical audits (`2/10`) because ADRs that are superseded *today* were valid at earlier dates.
+3. **ADR Parser Header Assumptions:** `src/lib/gitAdrImporter.ts` and `ingest-repo` parse standard markdown ADR headers (`# ADR-...`, `Date:`, `Status:`, `Supersedes:`, `Superseded by:`) and git log streams. Free-form prose docs without structured headers require the optional LLM prose extractor (`Ingest → Extract Prose`).
+4. **Relate `.rl` Exclusive File Locks:** Native `@relate/relate` enforces exclusive writer locks on `.rl` files, meaning concurrent writers must serialize. To keep read-only queries unblocked and guarantee zero mutation of committed stores, `POST /api/relate-adrs/what-if` executes `conn.begin()` → simulate → `conn.rollback()` on an isolated temporary copy of `data/relate_full_adrs.rl` and hashes the committed store before and after (`storeSha256Before === storeSha256After`).
+5. **Gemini Model Availability:** During live benchmarking, `gemini-2.5-flash` returned HTTP `404 NOT_FOUND` (*"no longer available to new users"*) on our API key; we switched the default optional model to Google's active recommended `gemini-3.5-flash-lite` (configurable via `GEMINI_MODEL` in `.env`).
+
+---
+
+## Mandatory Disclosures (Official Rules)
+
+- **AI Coding Assistance:** AI coding assistants were used during development for scaffolding, refactoring, test generation, and documentation drafting. All architecture decisions, Cypher 25 queries, benchmark harnesses, and live verification runs were engineered, reviewed, and tested by the author during the contest period.
+- **Starter Template Origin:** The repository was initialized from Google's `aistudio-repository-template` (React + Vite + Express starter shell). All Relate database integration (`@relate/relate`, `@relate/relate-wasm`), committed `.rl` stores, bi-temporal compiler, PPR/TOON engine, ACID what-if simulator, CLI, 7-tool MCP server, and benchmarks were built from scratch for this hackathon.
+- **Optional LLM Usage:** Optional features (`/api/agent-showdown`, `/api/extract-facts`, and live baseline generation in `npm run bench:llm`) call `gemini-3.5-flash-lite` via `@google/genai` when `GEMINI_API_KEY` is provided in `.env`. All core functionality, the 60-Second Proof Tour, `npm run bench:llm -- --replay`, CLI, MCP server, and `npm run verify:judge` operate 100% locally with zero API keys.
+- **Real Data Attribution:** `data/relate_full_adrs.rl` and `data/relate_full_adrs_source.json` were compiled from the public open-source Architecture Decision Records in [`github.com/relatedb/relate`](https://github.com/relatedb/relate) (`docs/adr/*.md`, Apache-2.0).
+
+---
+
+## Optional Environment Variables
+
+Copy `.env.example` to `.env` only if you want to run the optional Live AI Agent Showdown, Raw Prose Extractor, or live LLM re-evaluation (`npm run bench:llm`):
+
+```bash
+cp .env.example .env
+# Set GEMINI_API_KEY=... (optional) and GEMINI_MODEL="gemini-3.5-flash-lite"
+```

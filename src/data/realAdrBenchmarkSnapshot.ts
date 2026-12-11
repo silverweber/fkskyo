@@ -94,8 +94,8 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
   "fkskyoStaleLeakRatePct": 0,
   "fkskyoReplacementHits": 94,
   "fkskyoReplacementRecallPct": 100,
-  "p50RelateQueryMs": 2.65,
-  "p95RelateQueryMs": 3.73,
+  "p50RelateQueryMs": 2.42,
+  "p95RelateQueryMs": 3.64,
   "avgToonTokens": 178,
   "avgJsonTokens": 217,
   "avgToonSavingsPct": 18,
@@ -140,7 +140,7 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
       "bm25FoundReplacement": false,
       "filteredBm25FoundReplacement": false,
       "fkskyoCleanPass": true,
-      "relateQueryMs": 4.59,
+      "relateQueryMs": 4.03,
       "toonTokens": 180,
       "jsonTokens": 215
     },
@@ -157,7 +157,7 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
       "bm25FoundReplacement": false,
       "filteredBm25FoundReplacement": true,
       "fkskyoCleanPass": true,
-      "relateQueryMs": 2.84,
+      "relateQueryMs": 2.14,
       "toonTokens": 177,
       "jsonTokens": 224
     },
@@ -174,7 +174,7 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
       "bm25FoundReplacement": true,
       "filteredBm25FoundReplacement": true,
       "fkskyoCleanPass": true,
-      "relateQueryMs": 3.19,
+      "relateQueryMs": 2.35,
       "toonTokens": 162,
       "jsonTokens": 198
     },
@@ -191,7 +191,7 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
       "bm25FoundReplacement": false,
       "filteredBm25FoundReplacement": false,
       "fkskyoCleanPass": true,
-      "relateQueryMs": 3.52,
+      "relateQueryMs": 2.76,
       "toonTokens": 211,
       "jsonTokens": 258
     },
@@ -209,7 +209,7 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
       "bm25FoundReplacement": false,
       "filteredBm25FoundReplacement": false,
       "fkskyoCleanPass": true,
-      "relateQueryMs": 2.65,
+      "relateQueryMs": 5.06,
       "toonTokens": 167,
       "jsonTokens": 201
     },
@@ -226,7 +226,7 @@ export const REAL_ADR_BENCHMARK_SNAPSHOT: RealAdrBenchmarkSnapshot = {
       "bm25FoundReplacement": false,
       "filteredBm25FoundReplacement": false,
       "fkskyoCleanPass": true,
-      "relateQueryMs": 2.4,
+      "relateQueryMs": 1.88,
       "toonTokens": 209,
       "jsonTokens": 256
     }

@@ -426,7 +426,7 @@ const ENTERPRISE_BENCHMARKS: BenchmarkQuestion[] = [
 
 export const ENTERPRISE_SCENARIO_PRESET: ScenarioPreset = {
   id: 'enterprise-mesh',
-  name: 'Enterprise Mesh (60N)',
+  name: 'Synthetic Enterprise Ops (60N)',
   tagline:
     '60-node, 96-edge multi-cluster production mesh across 6 domains—proving Relate WASM Cypher 25 + PPR scale.',
   agentTask:

@@ -1,0 +1,2591 @@
+{
+  "datasetSha256": "7d372e35819a462a3438d3acf83618959840c0029308ed62f6ff74e046853bae",
+  "evaluatedAt": "2026-12-10T13:30:10.725Z",
+  "llmModel": "gemini-3.5-flash-lite",
+  "storeFile": "data/relate_full_adrs.rl",
+  "tokenizer": "o200k_base (gpt-tokenizer)",
+  "systems": [
+    {
+      "systemKey": "baseline_a_flat_rag",
+      "label": "Baseline A: Flat RAG (Top-5 BM25)",
+      "modelOrEngine": "gemini-3.5-flash-lite",
+      "totalQuestions": 40,
+      "cleanPasses": 14,
+      "cleanPassRatePct": 35,
+      "staleLeaks": 0,
+      "staleLeakRatePct": 0,
+      "trapTotal": 5,
+      "trapCorrect": 5,
+      "trapAbstentionAccuracyPct": 100,
+      "meanPromptTokens": 586,
+      "p50LatencyMs": 764.71,
+      "p95LatencyMs": 6003.97,
+      "categoryBreakdown": {
+        "multi_hop_supersession": {
+          "total": 15,
+          "passed": 1,
+          "passRatePct": 6.7,
+          "staleLeaks": 0
+        },
+        "bitemporal_point_in_time": {
+          "total": 10,
+          "passed": 8,
+          "passRatePct": 80,
+          "staleLeaks": 0
+        },
+        "blast_radius_references": {
+          "total": 10,
+          "passed": 0,
+          "passRatePct": 0,
+          "staleLeaks": 0
+        },
+        "negative_control_trap": {
+          "total": 5,
+          "passed": 5,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        }
+      }
+    },
+    {
+      "systemKey": "baseline_b_filtered_rag",
+      "label": "Baseline B: Filtered RAG (status != superseded)",
+      "modelOrEngine": "gemini-3.5-flash-lite",
+      "totalQuestions": 40,
+      "cleanPasses": 7,
+      "cleanPassRatePct": 17.5,
+      "staleLeaks": 0,
+      "staleLeakRatePct": 0,
+      "trapTotal": 5,
+      "trapCorrect": 5,
+      "trapAbstentionAccuracyPct": 100,
+      "meanPromptTokens": 582,
+      "p50LatencyMs": 828.46,
+      "p95LatencyMs": 7437.81,
+      "categoryBreakdown": {
+        "multi_hop_supersession": {
+          "total": 15,
+          "passed": 0,
+          "passRatePct": 0,
+          "staleLeaks": 0
+        },
+        "bitemporal_point_in_time": {
+          "total": 10,
+          "passed": 2,
+          "passRatePct": 20,
+          "staleLeaks": 0
+        },
+        "blast_radius_references": {
+          "total": 10,
+          "passed": 0,
+          "passRatePct": 0,
+          "staleLeaks": 0
+        },
+        "negative_control_trap": {
+          "total": 5,
+          "passed": 5,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        }
+      }
+    },
+    {
+      "systemKey": "baseline_c_adhoc_cypher",
+      "label": "Baseline C: LLM Ad-Hoc Cypher on Relate",
+      "modelOrEngine": "gemini-3.5-flash-lite + @relate/relate",
+      "totalQuestions": 40,
+      "cleanPasses": 20,
+      "cleanPassRatePct": 50,
+      "staleLeaks": 0,
+      "staleLeakRatePct": 0,
+      "trapTotal": 5,
+      "trapCorrect": 5,
+      "trapAbstentionAccuracyPct": 100,
+      "meanPromptTokens": 291,
+      "p50LatencyMs": 1589.38,
+      "p95LatencyMs": 9063.62,
+      "cypherErrors": 3,
+      "categoryBreakdown": {
+        "multi_hop_supersession": {
+          "total": 15,
+          "passed": 0,
+          "passRatePct": 0,
+          "staleLeaks": 0
+        },
+        "bitemporal_point_in_time": {
+          "total": 10,
+          "passed": 5,
+          "passRatePct": 50,
+          "staleLeaks": 0
+        },
+        "blast_radius_references": {
+          "total": 10,
+          "passed": 10,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        },
+        "negative_control_trap": {
+          "total": 5,
+          "passed": 5,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        }
+      }
+    },
+    {
+      "systemKey": "system_d_fkskyo",
+      "label": "System D: fkskyo Deterministic Relate Compiler",
+      "modelOrEngine": "@relate/relate Cypher 25 + TOON",
+      "totalQuestions": 40,
+      "cleanPasses": 38,
+      "cleanPassRatePct": 95,
+      "staleLeaks": 0,
+      "staleLeakRatePct": 0,
+      "trapTotal": 5,
+      "trapCorrect": 3,
+      "trapAbstentionAccuracyPct": 60,
+      "meanPromptTokens": 164,
+      "p50LatencyMs": 0.7,
+      "p95LatencyMs": 11.43,
+      "categoryBreakdown": {
+        "multi_hop_supersession": {
+          "total": 15,
+          "passed": 15,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        },
+        "bitemporal_point_in_time": {
+          "total": 10,
+          "passed": 10,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        },
+        "blast_radius_references": {
+          "total": 10,
+          "passed": 10,
+          "passRatePct": 100,
+          "staleLeaks": 0
+        },
+        "negative_control_trap": {
+          "total": 5,
+          "passed": 3,
+          "passRatePct": 60,
+          "staleLeaks": 0
+        }
+      }
+    }
+  ],
+  "logs": {
+    "baseline_a_flat_rag": [
+      {
+        "questionId": "Q01",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 569,
+        "latencyMs": 1174.06,
+        "rawModelOutput": "```json\n{\"adr_ids\": [], \"abstained\": true}\n```"
+      },
+      {
+        "questionId": "Q02",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 578,
+        "latencyMs": 1135.39,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q03",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0667",
+          "ADR-0741"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 598,
+        "latencyMs": 839.39,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0667\", \"ADR-0741\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q04",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0137",
+          "ADR-0094"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 576,
+        "latencyMs": 970.68,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0137\", \"ADR-0094\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q05",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0810"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 606,
+        "latencyMs": 899.48,
+        "rawModelOutput": "{\n  \"adr_ids\": [\n    \"ADR-0810\"\n  ],\n  \"abstained\": false\n}"
+      },
+      {
+        "questionId": "Q06",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 604,
+        "latencyMs": 757.24,
+        "rawModelOutput": "```json\n{\"adr_ids\": [], \"abstained\": true}\n```"
+      },
+      {
+        "questionId": "Q07",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 609,
+        "latencyMs": 451.32,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q08",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 600,
+        "latencyMs": 387.03,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q09",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0358"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 572,
+        "latencyMs": 867.87,
+        "rawModelOutput": "```json\n{\"adr_ids\": [\"ADR-0358\"], \"abstained\": false}\n```"
+      },
+      {
+        "questionId": "Q10",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 624,
+        "latencyMs": 916.63,
+        "rawModelOutput": "```json\n{\"adr_ids\": [], \"abstained\": true}\n```"
+      },
+      {
+        "questionId": "Q11",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 594,
+        "latencyMs": 674.64,
+        "rawModelOutput": "{\"abstained\": true, \"adr_ids\": []}"
+      },
+      {
+        "questionId": "Q12",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 604,
+        "latencyMs": 420.04,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q13",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 582,
+        "latencyMs": 413.93,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q14",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 624,
+        "latencyMs": 1191.02,
+        "rawModelOutput": "{\"abstained\": true, \"adr_ids\": []}"
+      },
+      {
+        "questionId": "Q15",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0236",
+          "ADR-0819"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 611,
+        "latencyMs": 708.64,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0236\", \"ADR-0819\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q16",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0035"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 599,
+        "latencyMs": 1033.06,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0035\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q17",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0203"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 594,
+        "latencyMs": 3621.94,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0203\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q18",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0045"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 571,
+        "latencyMs": 487.59,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0045\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q19",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0574"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 560,
+        "latencyMs": 848.27,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0574\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q20",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0051"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 558,
+        "latencyMs": 738.74,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0051\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q21",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 553,
+        "latencyMs": 764.71,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q22",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0058"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 585,
+        "latencyMs": 8145.95,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0058\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q23",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0073"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 563,
+        "latencyMs": 390.99,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0073\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q24",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0107"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 576,
+        "latencyMs": 707.07,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0107\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q25",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 571,
+        "latencyMs": 756.76,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q26",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 574,
+        "latencyMs": 727.38,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q27",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 572,
+        "latencyMs": 718.94,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q28",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 588,
+        "latencyMs": 409.03,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q29",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 588,
+        "latencyMs": 371.1,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q30",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 585,
+        "latencyMs": 5991.07,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q31",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 608,
+        "latencyMs": 4990.5,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q32",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 582,
+        "latencyMs": 6112.5,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q33",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 582,
+        "latencyMs": 2603.9,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q34",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 593,
+        "latencyMs": 674.85,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q35",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 585,
+        "latencyMs": 820.65,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q36",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 599,
+        "latencyMs": 1233.65,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q37",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 562,
+        "latencyMs": 6003.97,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q38",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 567,
+        "latencyMs": 957.22,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q39",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 593,
+        "latencyMs": 357.02,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q40",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 589,
+        "latencyMs": 433.36,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      }
+    ],
+    "baseline_b_filtered_rag": [
+      {
+        "questionId": "Q01",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 570,
+        "latencyMs": 6032.48,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q02",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 590,
+        "latencyMs": 5997.26,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q03",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 592,
+        "latencyMs": 778.22,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q04",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 564,
+        "latencyMs": 828.46,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q05",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 622,
+        "latencyMs": 769.63,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q06",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 620,
+        "latencyMs": 423.11,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q07",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 599,
+        "latencyMs": 7437.81,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q08",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 605,
+        "latencyMs": 799.34,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q09",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 580,
+        "latencyMs": 690.16,
+        "rawModelOutput": "```json\n{\"adr_ids\": [], \"abstained\": true}\n```"
+      },
+      {
+        "questionId": "Q10",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 609,
+        "latencyMs": 411.73,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q11",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 579,
+        "latencyMs": 373.33,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q12",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 609,
+        "latencyMs": 27297.85,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q13",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 565,
+        "latencyMs": 1092.69,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q14",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 593,
+        "latencyMs": 1047.95,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q15",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 601,
+        "latencyMs": 1332.47,
+        "rawModelOutput": "```json\n{\n  \"adr_ids\": [],\n  \"abstained\": true\n}\n```"
+      },
+      {
+        "questionId": "Q16",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 595,
+        "latencyMs": 736.21,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q17",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 587,
+        "latencyMs": 806.45,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q18",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 568,
+        "latencyMs": 5083.45,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q19",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0574"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 542,
+        "latencyMs": 797.54,
+        "rawModelOutput": "{\n  \"adr_ids\": [\n    \"ADR-0574\"\n  ],\n  \"abstained\": false\n}"
+      },
+      {
+        "questionId": "Q20",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 571,
+        "latencyMs": 6249.85,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q21",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0775"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 566,
+        "latencyMs": 6218.22,
+        "rawModelOutput": "{\"adr_ids\": [\"ADR-0775\"], \"abstained\": false}"
+      },
+      {
+        "questionId": "Q22",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 581,
+        "latencyMs": 1216.75,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q23",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0073",
+          "ADR-0231"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 560,
+        "latencyMs": 773.1,
+        "rawModelOutput": "{\n  \"adr_ids\": [\n    \"ADR-0073\",\n    \"ADR-0231\"\n  ],\n  \"abstained\": false\n}"
+      },
+      {
+        "questionId": "Q24",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 572,
+        "latencyMs": 682.8,
+        "rawModelOutput": "{\"abstained\": true, \"adr_ids\": []}"
+      },
+      {
+        "questionId": "Q25",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 567,
+        "latencyMs": 956.21,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q26",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 574,
+        "latencyMs": 440.69,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q27",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 572,
+        "latencyMs": 379.11,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q28",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 588,
+        "latencyMs": 790.9,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q29",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 585,
+        "latencyMs": 1007.84,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q30",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 585,
+        "latencyMs": 506.42,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q31",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 594,
+        "latencyMs": 909.77,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q32",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 582,
+        "latencyMs": 942.32,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q33",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 584,
+        "latencyMs": 3460.04,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q34",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 596,
+        "latencyMs": 1110.07,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q35",
+        "category": "blast_radius_references",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 585,
+        "latencyMs": 5694.23,
+        "rawModelOutput": "{\n  \"adr_ids\": [],\n  \"abstained\": true\n}"
+      },
+      {
+        "questionId": "Q36",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 578,
+        "latencyMs": 372.57,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q37",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 552,
+        "latencyMs": 5009.3,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q38",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 567,
+        "latencyMs": 788,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q39",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 546,
+        "latencyMs": 8497.36,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      },
+      {
+        "questionId": "Q40",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 581,
+        "latencyMs": 400.09,
+        "rawModelOutput": "{\"adr_ids\": [], \"abstained\": true}"
+      }
+    ],
+    "baseline_c_adhoc_cypher": [
+      {
+        "questionId": "Q01",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 296,
+        "latencyMs": 921.34,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0011'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL or active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q02",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 295,
+        "latencyMs": 9063.62,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0013'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q03",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 299,
+        "latencyMs": 1439.22,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0121'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE NOT (active)-[:SUPERSEDES]->()\n  AND active.status = 'accepted'\n  AND (active.valid_until IS NULL or active.valid_until > '2026-12-10')\n  AND active.valid_from <= '2026-12-10'\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q04",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 298,
+        "latencyMs": 1033.87,
+        "cypherExecuted": "MATCH (start:ADR {id: \"ADR-0015\"})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = \"accepted\"\n  AND (active.valid_from <= \"2026-12-10\")\n  AND (active.valid_until IS NULL OR active.valid_until > \"2026-12-10\")\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q05",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 301,
+        "latencyMs": 18024.77,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0226'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(current:ADR)\nWHERE current.status <> 'superseded'\n  AND (current.valid_from IS NULL OR current.valid_from <= '2026-12-10')\n  AND (current.valid_until IS NULL OR current.valid_until > '2026-12-10')\nRETURN DISTINCT current.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q06",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 298,
+        "latencyMs": 2928.02,
+        "cypherExecuted": "MATCH (original:ADR {id: 'ADR-0004'})\nMATCH (original)-[:IN_AREA]->(area:Area)<-[:IN_AREA]-(candidate:ADR)\nWHERE candidate.valid_from <= '2026-12-10' \n  AND (candidate.valid_until IS NULL or candidate.valid_until > '2026-12-10')\n  AND candidate.status = 'accepted'\nMATCH path = (candidate)-[:SUPERSEDES*0..]->(original)\nWHERE NOT (candidate)-[:SUPERSEDES]->()\nRETURN DISTINCT candidate.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q07",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 299,
+        "latencyMs": 1031.78,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0016'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q08",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 300,
+        "latencyMs": 6527.14,
+        "cypherExecuted": "MATCH (original:ADR {id: 'ADR-0046'})\nMATCH (original)-[:IN_AREA]->(area:Area {name: 'cypher'})\nMATCH (a:ADR)-[:IN_AREA]->(area)\nWHERE a.status = 'accepted'\n  AND a.valid_from <= '2026-12-10'\n  AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\n  AND NOT (a)-[:SUPERSEDES*]->(a)\n  AND NOT (a)<-[:SUPERSEDES]-(:ADR {status: 'accepted'})\nMATCH path = (original)-[:SUPERSEDES*0..]->(a)\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q09",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 300,
+        "latencyMs": 7034.16,
+        "cypherExecuted": "MATCH path = (start:ADR {id: 'ADR-0069'})-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->()\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q10",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 297,
+        "latencyMs": 7097.72,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0117'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE (active.valid_from <= '2026-12-10') \n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND active.status = 'accepted'\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q11",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 295,
+        "latencyMs": 1589.38,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0153'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->()\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q12",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 296,
+        "latencyMs": 1246.85,
+        "cypherExecuted": "MATCH (start:ADR {id: \"ADR-0157\"})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->()\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q13",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 301,
+        "latencyMs": 8577.02,
+        "cypherExecuted": "MATCH (orig:ADR {id: 'ADR-0159'})\nMATCH path = (orig)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q14",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 302,
+        "latencyMs": 8567.77,
+        "cypherExecuted": "MATCH path = (start:ADR {id: 'ADR-0168'})-[:SUPERSEDES*0..]->(active:ADR)\nWHERE active.status = 'accepted'\n  AND active.valid_from <= '2026-12-10'\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\n  AND NOT (active)-[:SUPERSEDES]->(:ADR)\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q15",
+        "category": "multi_hop_supersession",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 303,
+        "latencyMs": 5903.2,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0232'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(active:ADR)\nWHERE NOT (active)-[:SUPERSEDES]->()\n  AND active.status = 'accepted'\n  AND (active.valid_from <= '2026-12-10')\n  AND (active.valid_until IS NULL OR active.valid_until > '2026-12-10')\nRETURN DISTINCT active.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q16",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0035"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 303,
+        "latencyMs": 6873.88,
+        "cypherExecuted": "MATCH (a:ADR)\nWHERE a.valid_from <= '2026-09-25'\n  AND (a.valid_until IS NULL OR a.valid_until > '2026-09-25')\n  AND (a.id = 'ADR-0035' OR (a)-[:SUPERSEDES*0..]->(:ADR {id: 'ADR-0035'}))\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0035\"}]"
+      },
+      {
+        "questionId": "Q17",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 298,
+        "latencyMs": 975.15,
+        "cypherExecuted": "MATCH (a:ADR)\nWHERE a.valid_from <= '2026-12-10'\n  AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\n  AND a.status = 'accepted'\n  AND (\n    a.id = 'ADR-0035'\n    OR (a)-[:SUPERSEDES*1..]->(:ADR {id: 'ADR-0035'})\n  )\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q18",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0045"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 293,
+        "latencyMs": 957.81,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0045'})\nMATCH path = (a:ADR)-[:SUPERSEDES*0..]->(start)\nWHERE a.valid_from <= '2026-10-15'\n  AND (a.valid_until IS NULL OR a.valid_until > '2026-10-15')\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0045\"}]"
+      },
+      {
+        "questionId": "Q19",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 288,
+        "latencyMs": 5602.27,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0045'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(current:ADR)\nWHERE current.status <> 'superseded'\n  AND (current.valid_from IS NULL OR current.valid_from <= '2026-12-10')\n  AND (current.valid_until IS NULL OR current.valid_until > '2026-12-10')\nWITH current\nORDER BY length(path) DESC\nLIMIT 1\nRETURN current.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q20",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0051"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 295,
+        "latencyMs": 16844.13,
+        "cypherExecuted": "MATCH path = (start:ADR {id: 'ADR-0051'})-[:SUPERSEDES*0..]->(a:ADR)\nWHERE a.valid_from <= '2026-09-18' \n  AND (a.valid_until IS NULL OR a.valid_until > '2026-09-18')\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0051\"}]"
+      },
+      {
+        "questionId": "Q21",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 290,
+        "latencyMs": 919.29,
+        "cypherExecuted": "MATCH path = (start:ADR {id: 'ADR-0051'})-[:SUPERSEDES*0..]->(current:ADR)\nWHERE (current.valid_from <= '2026-12-10')\n  AND (current.valid_until IS NULL OR current.valid_until > '2026-12-10')\n  AND current.status <> 'superseded'\nWITH current, length(path) as len\nORDER BY len DESC\nLIMIT 1\nRETURN current.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q22",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0058"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 292,
+        "latencyMs": 1015.69,
+        "cypherExecuted": "MATCH (start:ADR {id: \"ADR-0058\"})\nMATCH path = (a:ADR)-[:SUPERSEDES*0..]->(start)\nWHERE (a.valid_from <= \"2026-09-19\") \n  AND (a.valid_until IS NULL OR a.valid_until > \"2026-09-19\")\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0058\"}]"
+      },
+      {
+        "questionId": "Q23",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 287,
+        "latencyMs": 2611.82,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0058'})\nMATCH path = (latest:ADR)-[:SUPERSEDES*0..]->(start)\nWHERE latest.status = 'accepted'\n  AND latest.valid_from <= '2026-12-10'\n  AND (latest.valid_until IS NULL or latest.valid_until > '2026-12-10')\n  AND NOT (latest-[:SUPERSEDES]->())\nRETURN DISTINCT latest.id AS id",
+        "cypherError": "syntax error: parse error: unexpected token \":\" (Colon) at line 6, col 20\n    AND NOT (latest-[:SUPERSEDES]->())\n                     ^",
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q24",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0107"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 297,
+        "latencyMs": 5911.65,
+        "cypherExecuted": "MATCH (start:ADR {id: \"ADR-0107\"})\nMATCH (start)<-[:SUPERSEDES*0..]-(a:ADR)\nWHERE (a.valid_from <= '2026-10-10') AND (a.valid_until IS NULL OR a.valid_until > '2026-10-10')\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0107\"}]"
+      },
+      {
+        "questionId": "Q25",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 292,
+        "latencyMs": 1556.61,
+        "cypherExecuted": "MATCH (start:ADR {id: 'ADR-0107'})\nMATCH path = (start)-[:SUPERSEDES*0..]->(current:ADR)\nWHERE (current.valid_from <= '2026-12-10') \n  AND (current.valid_until IS NULL OR current.valid_until > '2026-12-10')\n  AND current.status = 'accepted'\nWITH current, length(path) as len\nORDER BY len DESC\nLIMIT 1\nRETURN current.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q26",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0844",
+          "ADR-0833",
+          "ADR-0825",
+          "ADR-0812",
+          "ADR-0809",
+          "ADR-0802",
+          "ADR-0799",
+          "ADR-0798",
+          "ADR-0796",
+          "ADR-0793"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 293,
+        "latencyMs": 930.15,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0555'})<-[:REFERENCES]-(dependent:ADR)\nWHERE dependent.status = 'accepted' OR dependent.status = 'proposed'\nRETURN DISTINCT dependent.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0844\"},{\"id\":\"ADR-0833\"},{\"id\":\"ADR-0825\"},{\"id\":\"ADR-0812\"},{\"id\":\"ADR-0809\"},{\"id\":\"ADR-0802\"},{\"id\":\"ADR-0799\"},{\"id\":\"ADR-0798\"},{\"id\":\"ADR-0796\"},{\"id\":\"ADR-0793\"}]"
+      },
+      {
+        "questionId": "Q27",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0847",
+          "ADR-0823",
+          "ADR-0812",
+          "ADR-0805",
+          "ADR-0799",
+          "ADR-0798",
+          "ADR-0796",
+          "ADR-0793",
+          "ADR-0791",
+          "ADR-0781"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 290,
+        "latencyMs": 892.16,
+        "cypherExecuted": "MATCH (target:ADR {id: \"ADR-0463\"})<-[:REFERENCES]-(a:ADR)\nWHERE a.status = 'accepted'\nRETURN DISTINCT a.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0847\"},{\"id\":\"ADR-0823\"},{\"id\":\"ADR-0812\"},{\"id\":\"ADR-0805\"},{\"id\":\"ADR-0799\"},{\"id\":\"ADR-0798\"},{\"id\":\"ADR-0796\"},{\"id\":\"ADR-0793\"},{\"id\":\"ADR-0791\"},{\"id\":\"ADR-0781\"}]"
+      },
+      {
+        "questionId": "Q28",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0822",
+          "ADR-0817",
+          "ADR-0781",
+          "ADR-0762",
+          "ADR-0696",
+          "ADR-0686",
+          "ADR-0673",
+          "ADR-0664",
+          "ADR-0617",
+          "ADR-0614"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 293,
+        "latencyMs": 705.64,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0042'})<-[:REFERENCES]-(dependent:ADR)\nWHERE dependent.status <> 'superseded'\nRETURN DISTINCT dependent.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0822\"},{\"id\":\"ADR-0817\"},{\"id\":\"ADR-0781\"},{\"id\":\"ADR-0762\"},{\"id\":\"ADR-0696\"},{\"id\":\"ADR-0686\"},{\"id\":\"ADR-0673\"},{\"id\":\"ADR-0664\"},{\"id\":\"ADR-0617\"},{\"id\":\"ADR-0614\"}]"
+      },
+      {
+        "questionId": "Q29",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0266",
+          "ADR-0191",
+          "ADR-0178",
+          "ADR-0169",
+          "ADR-0165",
+          "ADR-0149",
+          "ADR-0112",
+          "ADR-0105",
+          "ADR-0104"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 293,
+        "latencyMs": 5607.85,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0103'})<-[:REFERENCES]-(dep:ADR)\nWHERE dep.status = 'accepted'\nRETURN DISTINCT dep.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0266\"},{\"id\":\"ADR-0191\"},{\"id\":\"ADR-0178\"},{\"id\":\"ADR-0169\"},{\"id\":\"ADR-0165\"},{\"id\":\"ADR-0149\"},{\"id\":\"ADR-0112\"},{\"id\":\"ADR-0105\"},{\"id\":\"ADR-0104\"}]"
+      },
+      {
+        "questionId": "Q30",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0857",
+          "ADR-0811",
+          "ADR-0756",
+          "ADR-0741",
+          "ADR-0533",
+          "ADR-0497",
+          "ADR-0391",
+          "ADR-0388"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 295,
+        "latencyMs": 930.55,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0371'})<-[:REFERENCES]-(dependent:ADR)\nWHERE dependent.status = 'accepted'\nRETURN DISTINCT dependent.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0857\"},{\"id\":\"ADR-0811\"},{\"id\":\"ADR-0756\"},{\"id\":\"ADR-0741\"},{\"id\":\"ADR-0533\"},{\"id\":\"ADR-0497\"},{\"id\":\"ADR-0391\"},{\"id\":\"ADR-0388\"}]"
+      },
+      {
+        "questionId": "Q31",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0818",
+          "ADR-0650",
+          "ADR-0604",
+          "ADR-0602",
+          "ADR-0563",
+          "ADR-0494",
+          "ADR-0392",
+          "ADR-0183",
+          "ADR-0158",
+          "ADR-0114"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 295,
+        "latencyMs": 1457.19,
+        "cypherExecuted": "MATCH (target:ADR {id: \"ADR-0086\"})<-[:REFERENCES]-(dependent:ADR)\nWHERE dependent.status = 'accepted' OR dependent.status = 'proposed'\nRETURN DISTINCT dependent.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0818\"},{\"id\":\"ADR-0650\"},{\"id\":\"ADR-0604\"},{\"id\":\"ADR-0602\"},{\"id\":\"ADR-0563\"},{\"id\":\"ADR-0494\"},{\"id\":\"ADR-0392\"},{\"id\":\"ADR-0183\"},{\"id\":\"ADR-0158\"},{\"id\":\"ADR-0114\"}]"
+      },
+      {
+        "questionId": "Q32",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0266",
+          "ADR-0141",
+          "ADR-0139",
+          "ADR-0126"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 288,
+        "latencyMs": 785.52,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0110'})<-[:REFERENCES]-(a:ADR)\nWHERE a.status = 'accepted'\nRETURN DISTINCT a.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0266\"},{\"id\":\"ADR-0141\"},{\"id\":\"ADR-0139\"},{\"id\":\"ADR-0126\"}]"
+      },
+      {
+        "questionId": "Q33",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0671",
+          "ADR-0390",
+          "ADR-0289",
+          "ADR-0252",
+          "ADR-0251",
+          "ADR-0245",
+          "ADR-0243",
+          "ADR-0105",
+          "ADR-0094",
+          "ADR-0060"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 296,
+        "latencyMs": 1459.34,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0070'})<-[:REFERENCES]-(dep:ADR)\nWHERE dep.status = 'accepted'\nRETURN DISTINCT dep.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0671\"},{\"id\":\"ADR-0390\"},{\"id\":\"ADR-0289\"},{\"id\":\"ADR-0252\"},{\"id\":\"ADR-0251\"},{\"id\":\"ADR-0245\"},{\"id\":\"ADR-0243\"},{\"id\":\"ADR-0105\"},{\"id\":\"ADR-0094\"},{\"id\":\"ADR-0060\"}]"
+      },
+      {
+        "questionId": "Q34",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0832",
+          "ADR-0815",
+          "ADR-0757",
+          "ADR-0692",
+          "ADR-0656",
+          "ADR-0643",
+          "ADR-0607",
+          "ADR-0435",
+          "ADR-0395",
+          "ADR-0307"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 293,
+        "latencyMs": 7311.08,
+        "cypherExecuted": "MATCH (target:ADR {id: 'ADR-0111'})<-[:REFERENCES]-(dep:ADR)\nWHERE dep.status = 'accepted' OR dep.status = 'proposed'\nRETURN DISTINCT dep.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0832\"},{\"id\":\"ADR-0815\"},{\"id\":\"ADR-0757\"},{\"id\":\"ADR-0692\"},{\"id\":\"ADR-0656\"},{\"id\":\"ADR-0643\"},{\"id\":\"ADR-0607\"},{\"id\":\"ADR-0435\"},{\"id\":\"ADR-0395\"},{\"id\":\"ADR-0307\"}]"
+      },
+      {
+        "questionId": "Q35",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0843",
+          "ADR-0833",
+          "ADR-0814",
+          "ADR-0812",
+          "ADR-0776",
+          "ADR-0568",
+          "ADR-0189",
+          "ADR-0025"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 291,
+        "latencyMs": 5886.84,
+        "cypherExecuted": "MATCH (target:ADR {id: \"ADR-0186\"})<-[:REFERENCES]-(dependent:ADR)\nWHERE dependent.status = 'accepted'\nRETURN DISTINCT dependent.id AS id\nLIMIT 10",
+        "cypherError": null,
+        "rawModelOutput": "[{\"id\":\"ADR-0843\"},{\"id\":\"ADR-0833\"},{\"id\":\"ADR-0814\"},{\"id\":\"ADR-0812\"},{\"id\":\"ADR-0776\"},{\"id\":\"ADR-0568\"},{\"id\":\"ADR-0189\"},{\"id\":\"ADR-0025\"}]"
+      },
+      {
+        "questionId": "Q36",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 266,
+        "latencyMs": 5829.25,
+        "cypherExecuted": "NOT_IN_GRAPH",
+        "cypherError": "syntax error: parse error: unexpected token \"NOT_IN_GRAPH\"\n  NOT_IN_GRAPH\n  ^",
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q37",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 264,
+        "latencyMs": 1265.95,
+        "cypherExecuted": "MATCH (a:ADR)\nWHERE a.status = 'accepted'\n  AND a.valid_until IS NULL\n  AND (\n    toLower(a.title) CONTAINS 'apollo' \n    OR toLower(a.title) CONTAINS 'graphql' \n    OR toLower(a.title) CONTAINS 'federation'\n    OR toLower(a.tags_csv) CONTAINS 'apollo'\n    OR toLower(a.tags_csv) CONTAINS 'graphql'\n  )\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q38",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 263,
+        "latencyMs": 628.47,
+        "cypherExecuted": "MATCH (a:ADR)\nWHERE a.status = 'accepted' \n  AND (a.valid_until IS NULL OR a.valid_until > date())\n  AND toLower(a.title + ' ' + a.tags_csv) CONTAINS 'mongodb'\n  AND toLower(a.title + ' ' + a.tags_csv) CONTAINS 'oplog'\n  AND toLower(a.title + ' ' + a.tags_csv) CONTAINS 'change-stream'\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q39",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 261,
+        "latencyMs": 1946.83,
+        "cypherExecuted": "MATCH (a:ADR)\nWHERE a.status = 'accepted'\n  AND (a.valid_until IS NULL OR a.valid_until > date().toString())\n  AND (\n    toLower(a.title) CONTAINS 'kafka'\n    OR toLower(a.title) CONTAINS 'kraft'\n    OR toLower(a.title) CONTAINS 'isr'\n    OR toLower(a.title) CONTAINS 'leader election'\n    OR toLower(a.tags_csv) CONTAINS 'kafka'\n    OR toLower(a.tags_csv) CONTAINS 'kraft'\n  )\nRETURN DISTINCT a.id AS id",
+        "cypherError": "syntax error: parse error: expected RightParen, got \"(\" (LeftParen)\n    AND (a.valid_until IS NULL OR a.valid_until > date().toString())\n                                                                 ^",
+        "rawModelOutput": "[]"
+      },
+      {
+        "questionId": "Q40",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 261,
+        "latencyMs": 7054.79,
+        "cypherExecuted": "MATCH (a:ADR)\nWHERE a.status = 'accepted'\n  AND (a.valid_until IS NULL OR a.valid_until > date())\n  AND toLower(a.title) CONTAINS 'coredata'\n  AND toLower(a.title) CONTAINS 'cloudkit'\n  AND toLower(a.title) CONTAINS 'sync'\n  AND toLower(a.title) CONTAINS 'conflict'\nRETURN DISTINCT a.id AS id",
+        "cypherError": null,
+        "rawModelOutput": "[]"
+      }
+    ],
+    "system_d_fkskyo": [
+      {
+        "questionId": "Q01",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0017",
+          "ADR-0023"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 118,
+        "latencyMs": 2.18,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0011'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0011'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0011\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0017,engine,SUPERSEDES_ADR-0011,2026-08-28,Write-write conflicts are returned to the client; the engine does not retry\nADR-0023,engine,SUPERSEDES_ADR-0011,2026-08-30,Incremental version GC does not take the exclusive graph lock"
+      },
+      {
+        "questionId": "Q02",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0017",
+          "ADR-0023"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 118,
+        "latencyMs": 1.14,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0013'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0013'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0013\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0017,engine,SUPERSEDES_ADR-0013,2026-08-28,Write-write conflicts are returned to the client; the engine does not retry\nADR-0023,engine,SUPERSEDES_ADR-0013,2026-08-30,Incremental version GC does not take the exclusive graph lock"
+      },
+      {
+        "questionId": "Q03",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0229",
+          "ADR-0307",
+          "ADR-0487"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 153,
+        "latencyMs": 0.92,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0121'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0121'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0121\nfacts[3]{id,area,rel,valid_from,title}:\nADR-0229,engine,SUPERSEDES_ADR-0121,2026-10-13,Remove the `system_ontologies` Cypher surface\nADR-0307,surface,SUPERSEDES_ADR-0121,2026-10-15,Bolt FAILURE carries Neo4j status codes\nADR-0487,engine,SUPERSEDES_ADR-0121,2026-10-24,Bump the ontology document gate to Ontology Graph Spec 1.1.0"
+      },
+      {
+        "questionId": "Q04",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0017",
+          "ADR-0023"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 118,
+        "latencyMs": 0.79,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0015'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0015'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0015\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0017,engine,SUPERSEDES_ADR-0015,2026-08-28,Write-write conflicts are returned to the client; the engine does not retry\nADR-0023,engine,SUPERSEDES_ADR-0015,2026-08-30,Incremental version GC does not take the exclusive graph lock"
+      },
+      {
+        "questionId": "Q05",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0487"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 84,
+        "latencyMs": 0.66,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0226'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0226'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0226\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0487,engine,SUPERSEDES_ADR-0226,2026-10-24,Bump the ontology document gate to Ontology Graph Spec 1.1.0"
+      },
+      {
+        "questionId": "Q06",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0014",
+          "ADR-0050"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 121,
+        "latencyMs": 0.66,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0004'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0004'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0004\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0014,engine,SUPERSEDES_ADR-0004,2026-08-28,Single write path: WAL then snapshot; graph is a materialization\nADR-0050,engine,SUPERSEDES_ADR-0004,2026-09-17,Pluggable snapshot codecs (Parquet default; CypherLite JSON)"
+      },
+      {
+        "questionId": "Q07",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0023"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 79,
+        "latencyMs": 0.7,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0016'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0016'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0016\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0023,engine,SUPERSEDES_ADR-0016,2026-08-30,Incremental version GC does not take the exclusive graph lock"
+      },
+      {
+        "questionId": "Q08",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0070",
+          "ADR-0119",
+          "ADR-0229",
+          "ADR-0276",
+          "ADR-0307",
+          "ADR-0590"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 249,
+        "latencyMs": 0.8,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0046'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0046'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0046\nfacts[6]{id,area,rel,valid_from,title}:\nADR-0070,infra,SUPERSEDES_ADR-0046,2026-09-20,Docker baseline loadtest environment (2 vCPU / 2 GB)\nADR-0119,cypher,SUPERSEDES_ADR-0046,2026-09-27,CIP-eval drops frozen scenarios that need Enterprise databases\nADR-0229,engine,SUPERSEDES_ADR-0046,2026-10-13,Remove the `system_ontologies` Cypher surface\nADR-0276,engine,SUPERSEDES_ADR-0046,2026-09-28,Store-level databases catalog\nADR-0307,surface,SUPERSEDES_ADR-0046,2026-10-15,Bolt FAILURE carries Neo4j status codes\nADR-0590,engine,SUPERSEDES_ADR-0046,2026-11-11,The administration-command composition boundary off the system database"
+      },
+      {
+        "questionId": "Q09",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0358",
+          "ADR-0546"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 116,
+        "latencyMs": 0.62,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0069'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0069'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0069\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0358,cli,SUPERSEDES_ADR-0069,2026-10-16,Probe-then-fallback upgrade download route for the internal repository\nADR-0546,infra,SUPERSEDES_ADR-0069,2026-11-08,Release discovery files ship as release assets; the website pulls"
+      },
+      {
+        "questionId": "Q10",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0307"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 76,
+        "latencyMs": 0.56,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0117'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0117'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0117\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0307,surface,SUPERSEDES_ADR-0117,2026-10-15,Bolt FAILURE carries Neo4j status codes"
+      },
+      {
+        "questionId": "Q11",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0187"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 82,
+        "latencyMs": 0.56,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0153'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0153'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0153\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0187,engine,SUPERSEDES_ADR-0153,2026-10-08,`db.schema.visualization`: virtual relationships carry a `name` property"
+      },
+      {
+        "questionId": "Q12",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0383",
+          "ADR-0602"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 115,
+        "latencyMs": 0.59,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0157'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0157'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0157\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0383,cli,SUPERSEDES_ADR-0157,2026-10-16,The lab importers take `--database`; and `--db` is removed\nADR-0602,cli,SUPERSEDES_ADR-0157,2026-11-13,The fs import commits per batch"
+      },
+      {
+        "questionId": "Q13",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0282"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 85,
+        "latencyMs": 0.57,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0159'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0159'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0159\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0282,cli,SUPERSEDES_ADR-0159,2026-10-04,Clone covers the dir/`.cl` matrix; the `snapshot` command is removed"
+      },
+      {
+        "questionId": "Q14",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0559",
+          "ADR-0569"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 110,
+        "latencyMs": 0.79,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0168'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0168'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0168\nfacts[2]{id,area,rel,valid_from,title}:\nADR-0559,engine,SUPERSEDES_ADR-0168,2026-11-08,Run-time argument rejections are their own error variant\nADR-0569,cypher,SUPERSEDES_ADR-0168,2026-11-10,Integer division overflow is a checked error"
+      },
+      {
+        "questionId": "Q15",
+        "category": "multi_hop_supersession",
+        "predictedIds": [
+          "ADR-0435"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 74,
+        "latencyMs": 0.69,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0232'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0232'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0232\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0435,surface,SUPERSEDES_ADR-0232,2026-10-24,The managed-transaction lifecycle contract"
+      },
+      {
+        "questionId": "Q16",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0035"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 80,
+        "latencyMs": 0.26,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0035'})\nWHERE a.valid_from <= '2026-09-25' AND (a.valid_until IS NULL OR a.valid_until > '2026-09-25')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-09-25':\nMATCH (old:ADR {id: 'ADR-0035'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-09-25' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-09-25')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-09-25 known:2026-09-25 intent:bitemporal_resolve seed:ADR-0035\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0035,engine,ACTIVE_AT_DATE,2026-09-01,Typed adj is ordered by integer `ts` for `ORDER BY t.ts DESC LIMIT`"
+      },
+      {
+        "questionId": "Q17",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0203"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 80,
+        "latencyMs": 0.54,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0035'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0035'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0035\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0203,engine,SUPERSEDES_ADR-0035,2026-10-11,Newest-first expansion order (Neo4j relationship-chain parity)"
+      },
+      {
+        "questionId": "Q18",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0045"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 72,
+        "latencyMs": 0.28,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0045'})\nWHERE a.valid_from <= '2026-10-15' AND (a.valid_until IS NULL OR a.valid_until > '2026-10-15')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-10-15':\nMATCH (old:ADR {id: 'ADR-0045'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-10-15' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-10-15')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-10-15 known:2026-10-15 intent:bitemporal_resolve seed:ADR-0045\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0045,engine,ACTIVE_AT_DATE,2026-09-09,Optional CDC slots hold WAL recycle; apply-only replicas"
+      },
+      {
+        "questionId": "Q19",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0574"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 72,
+        "latencyMs": 0.54,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0045'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0045'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0045\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0574,engine,SUPERSEDES_ADR-0045,2026-11-10,Withdraw CDC replication slots"
+      },
+      {
+        "questionId": "Q20",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0051"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 71,
+        "latencyMs": 0.26,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0051'})\nWHERE a.valid_from <= '2026-09-18' AND (a.valid_until IS NULL OR a.valid_until > '2026-09-18')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-09-18':\nMATCH (old:ADR {id: 'ADR-0051'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-09-18' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-09-18')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-09-18 known:2026-09-18 intent:bitemporal_resolve seed:ADR-0051\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0051,surface,ACTIVE_AT_DATE,2026-09-17,WASM product path is Database `:memory:`"
+      },
+      {
+        "questionId": "Q21",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0065"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 75,
+        "latencyMs": 0.53,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0051'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0051'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0051\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0065,surface,SUPERSEDES_ADR-0051,2026-09-19,Withdraw the WASM and Swift surfaces"
+      },
+      {
+        "questionId": "Q22",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0058"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 71,
+        "latencyMs": 0.27,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0058'})\nWHERE a.valid_from <= '2026-09-19' AND (a.valid_until IS NULL OR a.valid_until > '2026-09-19')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-09-19':\nMATCH (old:ADR {id: 'ADR-0058'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-09-19' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-09-19')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-09-19 known:2026-09-19 intent:bitemporal_resolve seed:ADR-0058\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0058,cli,ACTIVE_AT_DATE,2026-09-17,Interactive shell surface reduced to six dot-commands"
+      },
+      {
+        "questionId": "Q23",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0073"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 75,
+        "latencyMs": 0.56,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0058'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0058'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0058\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0073,cli,SUPERSEDES_ADR-0058,2026-09-21,Interactive CLI line editing via rustyline"
+      },
+      {
+        "questionId": "Q24",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0107"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 72,
+        "latencyMs": 0.28,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0107'})\nWHERE a.valid_from <= '2026-10-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-10-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-10-10':\nMATCH (old:ADR {id: 'ADR-0107'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-10-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-10-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-10-10 known:2026-10-10 intent:bitemporal_resolve seed:ADR-0107\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0107,cli,ACTIVE_AT_DATE,2026-09-26,JSONL default output when stdout is not a terminal"
+      },
+      {
+        "questionId": "Q25",
+        "category": "bitemporal_point_in_time",
+        "predictedIds": [
+          "ADR-0426"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 79,
+        "latencyMs": 0.53,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0107'})\nWHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10')\nRETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title\n// If superseded by '2026-12-10':\nMATCH (old:ADR {id: 'ADR-0107'})<-[:SUPERSEDES*1..6]-(curr:ADR)\nWHERE curr.valid_from <= '2026-12-10' AND (curr.valid_until IS NULL OR curr.valid_until > '2026-12-10')\nRETURN DISTINCT curr.id AS id, curr.area AS area, curr.valid_from AS validFrom, curr.title AS title\nORDER BY curr.id ASC",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:bitemporal_resolve seed:ADR-0107\nfacts[1]{id,area,rel,valid_from,title}:\nADR-0426,cli,SUPERSEDES_ADR-0107,2026-10-24,Agent-detected piped runs default to `toon`"
+      },
+      {
+        "questionId": "Q26",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0567",
+          "ADR-0568",
+          "ADR-0607",
+          "ADR-0612",
+          "ADR-0653",
+          "ADR-0660",
+          "ADR-0669",
+          "ADR-0676",
+          "ADR-0682",
+          "ADR-0693"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 419,
+        "latencyMs": 1.47,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0555'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0555\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0567,engine,REFERENCES_ADR-0555,2026-11-10,A shortest route's endpoint listing is capped and refuses with a typed capacity error\nADR-0568,engine,REFERENCES_ADR-0555,2026-11-10,Shortest selectors are physical operators of the one pattern evaluator\nADR-0607,engine,REFERENCES_ADR-0555,2026-11-13,SHORTEST k and SHORTEST k GROUPS take the shortest-path route by length class\nADR-0612,engine,REFERENCES_ADR-0555,2026-11-13,Batch the shortest-path fan with a multi-source level sweep\nADR-0653,engine,REFERENCES_ADR-0555,2026-11-21,Executor function-dispatch resolve-once and row-invariant sub-expression hoist\nADR-0660,engine,REFERENCES_ADR-0555,2026-11-22,The inter-clause boundary is one batch stream; and every clause arm declares its disposition\nADR-0669,engine,REFERENCES_ADR-0555,2026-11-23,CALL { … } IN TRANSACTIONS runs one clause-engine pass per batch for write-only bodies\nADR-0676,engine,REFERENCES_ADR-0555,2026-11-24,DELETE holds its driving input whole; relationship deletes land before node deletes\nADR-0682,engine,REFERENCES_ADR-0555,2026-11-25,the final RETURN hands its batches to the surface as they are produced\nADR-0693,engine,REFERENCES_ADR-0555,2026-11-25,The two-hop tally fold — a same-way two-hop count tallies per middle node"
+      },
+      {
+        "questionId": "Q27",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0477",
+          "ADR-0494",
+          "ADR-0555",
+          "ADR-0568",
+          "ADR-0607",
+          "ADR-0612",
+          "ADR-0641",
+          "ADR-0653",
+          "ADR-0654",
+          "ADR-0657"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 400,
+        "latencyMs": 1.06,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0463'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0463\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0477,cli,REFERENCES_ADR-0463,2026-10-24,Safe mode refuses agent-typical dangerous statement shapes\nADR-0494,engine,REFERENCES_ADR-0463,2026-10-24,The WAL payload cap refusal is the memory-limit class on every surface\nADR-0555,engine,REFERENCES_ADR-0463,2026-11-08,Operators stream rows; unbounded results are never accumulated\nADR-0568,engine,REFERENCES_ADR-0463,2026-11-10,Shortest selectors are physical operators of the one pattern evaluator\nADR-0607,engine,REFERENCES_ADR-0463,2026-11-13,SHORTEST k and SHORTEST k GROUPS take the shortest-path route by length class\nADR-0612,engine,REFERENCES_ADR-0463,2026-11-13,Batch the shortest-path fan with a multi-source level sweep\nADR-0641,engine,REFERENCES_ADR-0463,2026-11-21,A generator seeding a per-row-independent tail runs batch-major inside one transaction; never holding the tail's cross product\nADR-0653,engine,REFERENCES_ADR-0463,2026-11-21,Executor function-dispatch resolve-once and row-invariant sub-expression hoist\nADR-0654,engine,REFERENCES_ADR-0463,2026-11-21,PROFILE surfaces expression-memo counters and table bytes\nADR-0657,engine,REFERENCES_ADR-0463,2026-11-22,One open-time setting for the executor memo budget"
+      },
+      {
+        "questionId": "Q28",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0017",
+          "ADR-0063",
+          "ADR-0170",
+          "ADR-0184",
+          "ADR-0185",
+          "ADR-0202",
+          "ADR-0206",
+          "ADR-0207",
+          "ADR-0257",
+          "ADR-0259"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 376,
+        "latencyMs": 0.96,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0042'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0042\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0017,engine,REFERENCES_ADR-0042,2026-08-28,Write-write conflicts are returned to the client; the engine does not retry\nADR-0063,engine,REFERENCES_ADR-0042,2026-09-18,Lazy prefix/trigram postings with incremental dirty catch-up\nADR-0170,engine,REFERENCES_ADR-0042,2026-10-06,Shared `Value` payloads: `Arc` for String; List; Map and Vector\nADR-0184,engine,REFERENCES_ADR-0042,2026-10-08,Composite uniqueness probes pick the smallest committed-plus-scratch bucket\nADR-0185,engine,REFERENCES_ADR-0042,2026-10-08,Lazy relationship equality postings for relationship uniqueness probes\nADR-0202,engine,REFERENCES_ADR-0042,2026-10-10,Graph floor includes retained structure\nADR-0206,engine,REFERENCES_ADR-0042,2026-10-11,Compressed topology storage — conditional adopt\nADR-0207,engine,REFERENCES_ADR-0042,2026-10-11,Packed width-3 TEXT postings\nADR-0257,engine,REFERENCES_ADR-0042,2026-09-22,Query input limits: max query-text size and max nesting depth\nADR-0259,engine,REFERENCES_ADR-0042,2026-09-22,Query-execution stack provisioning: big-stack worker thread at the engine layer"
+      },
+      {
+        "questionId": "Q29",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0104",
+          "ADR-0105",
+          "ADR-0112",
+          "ADR-0149",
+          "ADR-0165",
+          "ADR-0169",
+          "ADR-0178",
+          "ADR-0181",
+          "ADR-0182",
+          "ADR-0191"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 405,
+        "latencyMs": 0.88,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0103'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0103\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0104,infra,REFERENCES_ADR-0103,2026-09-25,Cargo feature bundles; starting with the CLI\nADR-0105,engine,REFERENCES_ADR-0103,2026-09-25,Parquet snapshot codec behind an additive `parquet` Cargo feature\nADR-0112,engine,REFERENCES_ADR-0103,2026-09-26,Inferred schema via `db.schema.*` procedures\nADR-0149,engine,REFERENCES_ADR-0103,2026-09-28,CE kind tokens come from the typed error model\nADR-0165,cli,REFERENCES_ADR-0103,2026-10-05,Cold store-metadata read: `store_info` in cypherlite-storage; surfaced as `cypherlite info` and `.info`\nADR-0169,cypher,REFERENCES_ADR-0103,2026-10-06,Keywords as label and relationship-type names\nADR-0178,engine,REFERENCES_ADR-0103,2026-10-07,Expose the engine's IANA wall-clock zone resolver\nADR-0181,surface,REFERENCES_ADR-0103,2026-10-07,Typed Query API JSON wire format for pull\nADR-0182,cypher,REFERENCES_ADR-0103,2026-10-07,Unicode identifiers: the CYPHER 25 rule with a checked-in Unicode 13.0.0 table\nADR-0191,cypher,REFERENCES_ADR-0103,2026-10-08,Keywords as symbolic names (aliases; references; binding variables; map keys)"
+      },
+      {
+        "questionId": "Q30",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0378",
+          "ADR-0388",
+          "ADR-0391",
+          "ADR-0454",
+          "ADR-0456",
+          "ADR-0464",
+          "ADR-0497",
+          "ADR-0517",
+          "ADR-0519",
+          "ADR-0533"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 424,
+        "latencyMs": 0.86,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0371'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0371\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0378,engine,REFERENCES_ADR-0371,2026-10-16,Gate the `db.ontology.*` procedures behind `CYPHERLITE_PREVIEW`\nADR-0388,cypher,REFERENCES_ADR-0371,2026-10-16,The graph-type trio (optional properties; default values; implied-label inheritance) behind three preview gates\nADR-0391,cypher,REFERENCES_ADR-0371,2026-10-16,The GQL `FOR <variable> IN <expression>` clause behind the `gql-for` gate\nADR-0454,cypher,REFERENCES_ADR-0371,2026-10-24,The obfuscated literal gates at the lexer\nADR-0456,cypher,REFERENCES_ADR-0371,2026-10-24,GPM syntax mixing — the allowed combinations\nADR-0464,engine,REFERENCES_ADR-0371,2026-10-24,FLOAT16/BFLOAT16 vector coordinate types gate behind a preview row\nADR-0497,cypher,REFERENCES_ADR-0371,2026-10-24,Align the built-in function and procedure catalogues with the Cypher-25 corpus\nADR-0517,ecosystem,REFERENCES_ADR-0371,2026-10-24,Rename the product from CypherLite to Relate\nADR-0519,engine,REFERENCES_ADR-0371,2026-10-24,The diagnostic pattern-engine switch `RELATE_PATTERN_ENGINE` (auto|nfa|walk)\nADR-0533,cypher,REFERENCES_ADR-0371,2026-10-24,graduate the `FOR` clause from the `gql-for` preview gate"
+      },
+      {
+        "questionId": "Q31",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0022",
+          "ADR-0087",
+          "ADR-0089",
+          "ADR-0091",
+          "ADR-0092",
+          "ADR-0093",
+          "ADR-0094",
+          "ADR-0096",
+          "ADR-0106",
+          "ADR-0114"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 357,
+        "latencyMs": 0.82,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0086'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0086\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0022,engine,REFERENCES_ADR-0086,2026-08-30,Checkpoint shards are byte-budgeted id windows (copy-on-write)\nADR-0087,engine,REFERENCES_ADR-0086,2026-09-23,Fallible persistence values and an escaped map form\nADR-0089,engine,REFERENCES_ADR-0086,2026-09-23,Publish checkpoint shards under immutable generation-unique paths\nADR-0091,engine,REFERENCES_ADR-0086,2026-09-23,Quarantine retired bundle pages across catalog publication\nADR-0092,engine,REFERENCES_ADR-0086,2026-09-23,Publish pull identity with the selected snapshot manifest\nADR-0093,engine,REFERENCES_ADR-0086,2026-09-24,Copy-on-write the selected bundle WAL tail page\nADR-0094,engine,REFERENCES_ADR-0086,2026-09-24,Preflight deterministic WAL acceptance before append\nADR-0096,engine,REFERENCES_ADR-0086,2026-09-24,One canonical persisted-ID predicate\nADR-0106,engine,REFERENCES_ADR-0086,2026-09-25,JSON checkpoints carry pull identity inline\nADR-0114,engine,REFERENCES_ADR-0086,2026-09-27,WAL recovery rejects undecodable records and checks the store version first"
+      },
+      {
+        "questionId": "Q32",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0126",
+          "ADR-0139",
+          "ADR-0141",
+          "ADR-0233",
+          "ADR-0238",
+          "ADR-0266",
+          "ADR-0303",
+          "ADR-0307",
+          "ADR-0311",
+          "ADR-0312"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 379,
+        "latencyMs": 0.82,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0110'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0110\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0126,surface,REFERENCES_ADR-0110,2026-09-28,Bolt basic auth with a generated token default\nADR-0139,surface,REFERENCES_ADR-0110,2026-09-29,Bolt failed-HELLO delay\nADR-0141,surface,REFERENCES_ADR-0110,2026-09-29,Bolt one handshake deadline per connection\nADR-0233,surface,REFERENCES_ADR-0110,2026-10-14,Replace cypherlite-bolt's tokio core with thread-per-connection\nADR-0238,surface,REFERENCES_ADR-0110,2026-10-14,One shared accept loop in `cypherlite-serve`\nADR-0266,surface,REFERENCES_ADR-0110,2026-09-29,Bolt over WebSocket on the same bind\nADR-0303,surface,REFERENCES_ADR-0110,2026-10-15,Bolt version negotiation answers from the client's proposals\nADR-0307,surface,REFERENCES_ADR-0110,2026-10-15,Bolt FAILURE carries Neo4j status codes\nADR-0311,surface,REFERENCES_ADR-0110,2026-10-15,Bolt explicit transactions keep one open result per RUN; addressed by qid\nADR-0312,surface,REFERENCES_ADR-0110,2026-10-15,Bolt HELLO advertises connection.recv_timeout_seconds and the server sends NOOP keep-alives during long requests"
+      },
+      {
+        "questionId": "Q33",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0060",
+          "ADR-0093",
+          "ADR-0094",
+          "ADR-0105",
+          "ADR-0243",
+          "ADR-0245",
+          "ADR-0251",
+          "ADR-0252",
+          "ADR-0289",
+          "ADR-0360"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 388,
+        "latencyMs": 0.82,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0070'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0070\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0060,infra,REFERENCES_ADR-0070,2026-09-18,Re-freeze the identity loadtest baseline for gate-host daytime conditions\nADR-0093,engine,REFERENCES_ADR-0070,2026-09-24,Copy-on-write the selected bundle WAL tail page\nADR-0094,engine,REFERENCES_ADR-0070,2026-09-24,Preflight deterministic WAL acceptance before append\nADR-0105,engine,REFERENCES_ADR-0070,2026-09-25,Parquet snapshot codec behind an additive `parquet` Cargo feature\nADR-0243,infra,REFERENCES_ADR-0070,2026-10-13,Query-latency suite from the graph-benchmark-ldbc workload\nADR-0245,infra,REFERENCES_ADR-0070,2026-10-13,Baseline environment and gate for the query-latency suite\nADR-0251,infra,REFERENCES_ADR-0070,2026-10-14,Fast test architecture — memory-first tiers; OS-delta lanes; build-once; background cadences\nADR-0252,infra,REFERENCES_ADR-0070,2026-10-14,The corpus family builds once in a single merged CI job\nADR-0289,infra,REFERENCES_ADR-0070,2026-10-08,Graph-shape logical memory pins and Bolt RSS baseline\nADR-0360,infra,REFERENCES_ADR-0070,2026-10-16,Workspace rand 0.9 migration"
+      },
+      {
+        "questionId": "Q34",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0110",
+          "ADR-0174",
+          "ADR-0189",
+          "ADR-0209",
+          "ADR-0233",
+          "ADR-0241",
+          "ADR-0307",
+          "ADR-0395",
+          "ADR-0435",
+          "ADR-0607"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 372,
+        "latencyMs": 0.82,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0111'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0111\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0110,surface,REFERENCES_ADR-0111,2026-09-26,Bolt connection and query governance\nADR-0174,engine,REFERENCES_ADR-0111,2026-10-06,Re-check constraints committed mid-transaction; cancellable validation loops\nADR-0189,engine,REFERENCES_ADR-0111,2026-10-08,One shared shortest-path search for the expression and clause forms\nADR-0209,engine,REFERENCES_ADR-0111,2026-10-11,Batched execution of global bulk writes\nADR-0233,surface,REFERENCES_ADR-0111,2026-10-14,Replace cypherlite-bolt's tokio core with thread-per-connection\nADR-0241,cli,REFERENCES_ADR-0111,2026-10-14,`--timeout` query flag and exit code 7\nADR-0307,surface,REFERENCES_ADR-0111,2026-10-15,Bolt FAILURE carries Neo4j status codes\nADR-0395,engine,REFERENCES_ADR-0111,2026-10-16,A per-statement nested evaluation budget\nADR-0435,surface,REFERENCES_ADR-0111,2026-10-24,The managed-transaction lifecycle contract\nADR-0607,engine,REFERENCES_ADR-0111,2026-11-13,SHORTEST k and SHORTEST k GROUPS take the shortest-path route by length class"
+      },
+      {
+        "questionId": "Q35",
+        "category": "blast_radius_references",
+        "predictedIds": [
+          "ADR-0025",
+          "ADR-0189",
+          "ADR-0471",
+          "ADR-0556",
+          "ADR-0568",
+          "ADR-0601",
+          "ADR-0607",
+          "ADR-0612",
+          "ADR-0656",
+          "ADR-0776"
+        ],
+        "abstained": false,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": null,
+        "promptTokens": 385,
+        "latencyMs": 0.77,
+        "cypherExecuted": "MATCH (dep:ADR)-[:REFERENCES]->(target:ADR {id: 'ADR-0186'})\nWHERE dep.status <> 'superseded'\n  AND dep.valid_from <= '2026-12-10'\n  AND (dep.valid_until IS NULL OR dep.valid_until > '2026-12-10')\nRETURN DISTINCT dep.id AS id, dep.area AS area, dep.valid_from AS validFrom, dep.title AS title\nORDER BY dep.id ASC\nLIMIT 10",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 intent:blast_radius target:ADR-0186\ndependents[10]{id,area,rel,valid_from,title}:\nADR-0025,engine,REFERENCES_ADR-0186,2026-08-31,`shortestPath` is BFS; not full variable-length expand\nADR-0189,engine,REFERENCES_ADR-0186,2026-10-08,One shared shortest-path search for the expression and clause forms\nADR-0471,engine,REFERENCES_ADR-0186,2026-10-24,One traversal engine for every var-length spelling\nADR-0556,engine,REFERENCES_ADR-0186,2026-11-08,Shortest routes search property-seekable endpoints as pairs\nADR-0568,engine,REFERENCES_ADR-0186,2026-11-10,Shortest selectors are physical operators of the one pattern evaluator\nADR-0601,engine,REFERENCES_ADR-0186,2026-11-13,All-shortest pair partitions search from both ends\nADR-0607,engine,REFERENCES_ADR-0186,2026-11-13,SHORTEST k and SHORTEST k GROUPS take the shortest-path route by length class\nADR-0612,engine,REFERENCES_ADR-0186,2026-11-13,Batch the shortest-path fan with a multi-source level sweep\nADR-0656,engine,REFERENCES_ADR-0186,2026-11-22,The shortest-path search reads a node's hops in batches resolved in one pass\nADR-0776,engine,REFERENCES_ADR-0186,2026-12-04,Relationship predicates ride the shortest-route search"
+      },
+      {
+        "questionId": "Q36",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 27,
+        "latencyMs": 2.6,
+        "cypherExecuted": "// Grounding gate: 2/6 domain terms matched corpus -> abstained (NOT_IN_GRAPH)",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 status:NOT_IN_GRAPH matched_terms:2/6"
+      },
+      {
+        "questionId": "Q37",
+        "category": "negative_control_trap",
+        "predictedIds": [
+          "ADR-0340"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": false,
+        "promptTokens": 62,
+        "latencyMs": 32.24,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0340'}) WHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10') RETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 seed:ADR-0340\nfacts[1]{id,area,valid_from,title}:\nADR-0340,engine,2026-10-16,Zone resolution at a UTC instant returns the typed ZoneError vocabulary"
+      },
+      {
+        "questionId": "Q38",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 27,
+        "latencyMs": 11.43,
+        "cypherExecuted": "// Grounding gate: 1/7 domain terms matched corpus -> abstained (NOT_IN_GRAPH)",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 status:NOT_IN_GRAPH matched_terms:1/7"
+      },
+      {
+        "questionId": "Q39",
+        "category": "negative_control_trap",
+        "predictedIds": [
+          "ADR-0055"
+        ],
+        "abstained": false,
+        "cleanPass": false,
+        "staleLeak": false,
+        "trapCorrect": false,
+        "promptTokens": 62,
+        "latencyMs": 11.61,
+        "cypherExecuted": "MATCH (a:ADR {id: 'ADR-0055'}) WHERE a.valid_from <= '2026-12-10' AND (a.valid_until IS NULL OR a.valid_until > '2026-12-10') RETURN a.id AS id, a.area AS area, a.valid_from AS validFrom, a.title AS title",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 seed:ADR-0055\nfacts[1]{id,area,valid_from,title}:\nADR-0055,ecosystem,2026-08-28,MemoryDB is licensed under Apache License 2.0"
+      },
+      {
+        "questionId": "Q40",
+        "category": "negative_control_trap",
+        "predictedIds": [],
+        "abstained": true,
+        "cleanPass": true,
+        "staleLeak": false,
+        "trapCorrect": true,
+        "promptTokens": 27,
+        "latencyMs": 0.56,
+        "cypherExecuted": "// Grounding gate: 1/4 domain terms matched corpus -> abstained (NOT_IN_GRAPH)",
+        "cypherError": null,
+        "toonPayload": "valid:2026-12-10 known:2026-12-10 status:NOT_IN_GRAPH matched_terms:1/4"
+      }
+    ]
+  }
+}

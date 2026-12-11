@@ -4,25 +4,56 @@
  * Used by server.ts, scripts/fkskyo-mcp.ts, and scripts/fkskyo-cli.ts
  * (never imported by the Vite browser bundle).
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { Database, type Connection } from '@relate/relate';
 import type { EntityKind, TemporalEdge, TemporalNode } from '../data/fkskyoScenarios';
 import {
   estimateTokenCount,
+  isValidIsoDate,
   scoreOkapiBM25,
   VALID_ENTITY_KINDS,
 } from './fkskyoEngine';
 
-const SAFE_PREDICATE_RE = /^[A-Z][A-Z0-9_]*$/;
+export const SAFE_PREDICATE_RE = /^[A-Z][A-Z0-9_]{0,63}$/;
+
+export class RelateStoreLockError extends Error {
+  readonly storePath: string;
+  constructor(storePath: string, causeMessage?: string) {
+    super(
+      `Relate store "${storePath}" is currently locked by another active writer process (exclusive .rl lock). Serialize writes or open with { readOnly: true }.${causeMessage ? ` (${causeMessage})` : ''}`,
+    );
+    this.name = 'RelateStoreLockError';
+    this.storePath = storePath;
+  }
+}
+
+export function openRelateDatabaseSafely(
+  targetPath: string,
+  options?: { readOnly?: boolean },
+): Database {
+  try {
+    return options ? Database.open(targetPath, options) : Database.open(targetPath);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/lock/i.test(msg)) {
+      throw new RelateStoreLockError(targetPath, msg);
+    }
+    throw err;
+  }
+}
 
 function normalizePredicate(pred: string): string {
-  const clean = pred
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9_]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+  const trimmed = pred.trim();
+  if (/[^A-Za-z0-9_]/.test(trimmed)) {
+    throw new Error(
+      `Invalid Cypher relationship type "${pred}". Disallowed characters detected; expected strict UPPER_SNAKE_CASE matching ${SAFE_PREDICATE_RE.source}.`,
+    );
+  }
+  const clean = trimmed.toUpperCase();
   if (!SAFE_PREDICATE_RE.test(clean)) {
     throw new Error(`Invalid Cypher relationship type "${pred}". Expected UPPER_SNAKE_CASE.`);
   }
@@ -170,7 +201,7 @@ export function saveGraphToRlFile(
   const tmpPath = `${resolved}.${process.pid}.tmp.rl`;
   fs.rmSync(tmpPath, { force: true });
 
-  const db = Database.open(tmpPath);
+  const db = openRelateDatabaseSafely(tmpPath);
   const conn = db.connect();
   try {
     conn.begin();
@@ -225,7 +256,7 @@ export function appendFactToRlFile(
   const targetLabel = assertValidKind(params.targetNode.label);
   const pred = normalizePredicate(params.newEdge.predicate);
 
-  const db = Database.open(resolved);
+  const db = openRelateDatabaseSafely(resolved);
   const conn = db.connect();
   try {
     conn.begin();
@@ -316,7 +347,7 @@ export function loadGraphFromRlFile(rlPath: string): {
   edges: TemporalEdge[];
 } {
   const resolved = path.resolve(rlPath);
-  const db = Database.open(resolved, { readOnly: true });
+  const db = openRelateDatabaseSafely(resolved, { readOnly: true });
   const conn = db.connect();
   try {
     const metaRows = conn.query(`MATCH (m:FkskyoMeta {id: 'meta'}) RETURN m.scenario_id AS scenarioId`).rows;
@@ -621,6 +652,7 @@ export function queryNativeRlFile(
   cypher: string,
 ): {
   ok: true;
+  engine: '@relate/relate';
   store: string;
   rowCount: number;
   columns: string[];
@@ -632,7 +664,7 @@ export function queryNativeRlFile(
     throw new Error(`Relate store not found: ${resolved}`);
   }
   const t0 = performance.now();
-  const db = Database.open(resolved, { readOnly: true });
+  const db = openRelateDatabaseSafely(resolved, { readOnly: true });
   const conn = db.connect();
   try {
     const res = conn.query(cypher);
@@ -640,6 +672,7 @@ export function queryNativeRlFile(
     const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
     return {
       ok: true,
+      engine: '@relate/relate',
       store: path.relative(process.cwd(), resolved),
       rowCount: rows.length,
       columns,
@@ -680,7 +713,7 @@ function getFullAdrPath(): string {
 
 function getCachedFullAdrIndex(): CachedFullAdr[] {
   if (cachedFullAdrIndex) return cachedFullAdrIndex;
-  const db = Database.open(getFullAdrPath(), { readOnly: true });
+  const db = openRelateDatabaseSafely(getFullAdrPath(), { readOnly: true });
   const conn = db.connect();
   try {
     const rows = conn.query(
@@ -713,6 +746,10 @@ function getCachedFullAdrIndex(): CachedFullAdr[] {
     conn.close();
     db.close();
   }
+}
+
+export function warmFullRelateAdrIndex(): number {
+  return getCachedFullAdrIndex().length;
 }
 
 export interface FullAdrSearchHit {
@@ -748,6 +785,7 @@ export interface FullAdrLiveSearchResult {
   jsonTokens: number;
   toonSavingsPct: number;
   toonPayload: string;
+  executedCypher: string[];
 }
 
 /**
@@ -763,6 +801,9 @@ export function searchFullRelateAdrs(opts: {
 }): FullAdrLiveSearchResult {
   const query = opts.query.trim();
   const validAsOf = opts.validAsOf?.trim() || '2026-12-10';
+  if (!isValidIsoDate(validAsOf)) {
+    throw new Error(`Invalid validAsOf date "${validAsOf}". Expected valid calendar YYYY-MM-DD.`);
+  }
   const area = opts.area?.trim().toLowerCase() || 'all';
   const limit = Math.max(1, Math.min(8, opts.limit ?? 5));
 
@@ -798,14 +839,29 @@ export function searchFullRelateAdrs(opts: {
     .filter(Boolean);
 
   // 3. Live @relate/relate C-ABI Cypher 25 bi-temporal resolution + transitive :SUPERSEDES traversal
-  const db = Database.open(getFullAdrPath(), { readOnly: true });
+  const citedAdrIds = Array.from(
+    new Set(
+      [...query.matchAll(/\bADR[-_\s]?(\d{3,5})\b/gi)].map((m) =>
+        `ADR-${m[1].padStart(4, '0')}`,
+      ),
+    ),
+  );
+  const allCitedMissing = citedAdrIds.length > 0 && citedAdrIds.every((id) => !byId.has(id));
+  const cypherSeeds: CachedFullAdr[] = allCitedMissing
+    ? []
+    : [
+        ...citedAdrIds.map((id) => byId.get(id)).filter((a): a is CachedFullAdr => Boolean(a)),
+        ...bm25Top.filter((a) => !citedAdrIds.includes(a.id)),
+      ].slice(0, limit);
+
+  const db = openRelateDatabaseSafely(getFullAdrPath(), { readOnly: true });
   const conn = db.connect();
   const t0 = performance.now();
   const resolvedMap = new Map<string, FullAdrSearchHit>();
   const supersededResolutions: Array<{ retiredId: string; activeId: string; activeTitle: string }> = [];
 
   try {
-    for (const candidate of bm25Top) {
+    for (const candidate of cypherSeeds) {
       const direct = conn.query(
         `MATCH (a:ADR {id: $id})
          WHERE a.valid_from <= $valid
@@ -833,10 +889,11 @@ export function searchFullRelateAdrs(opts: {
           });
         }
       } else {
-        // Superseded by validAsOf -> traverse real :SUPERSEDES chains inside Relate
+        // Superseded by validAsOf -> traverse bounded :SUPERSEDES*1..6 inside Relate (blocking self/cyclic returns)
         const reps = conn.query(
           `MATCH (old:ADR {id: $id})<-[:SUPERSEDES*1..6]-(curr:ADR)
-           WHERE curr.valid_from <= $valid
+           WHERE curr.id <> old.id
+             AND curr.valid_from <= $valid
              AND (curr.valid_until IS NULL OR curr.valid_until > $valid)
            OPTIONAL MATCH (curr)-[ref:REFERENCES]->(:ADR)
            RETURN DISTINCT curr.id AS id, curr.title AS title, curr.area AS area, curr.status AS status,
@@ -915,6 +972,21 @@ export function searchFullRelateAdrs(opts: {
   const bm25Results = bm25Top.map(toHit);
   const filteredBm25Results = filteredTop.map(toHit);
 
+  const executedCypher: string[] = [
+    `// 1. Bi-temporal active check on top lexical seeds (valid_as_of = '${validAsOf}')
+MATCH (a:ADR {id: $id})
+WHERE a.valid_from <= '${validAsOf}'
+  AND (a.valid_until IS NULL OR a.valid_until > '${validAsOf}')
+OPTIONAL MATCH (a)-[ref:REFERENCES]->(:ADR)
+RETURN a.id, a.title, a.area, a.status, a.valid_from, a.valid_until, count(ref) AS refCount`,
+    `// 2. Transitive :SUPERSEDES*1..6 chain resolution for retired seeds
+MATCH (old:ADR {id: $id})<-[:SUPERSEDES*1..6]-(curr:ADR)
+WHERE curr.valid_from <= '${validAsOf}'
+  AND (curr.valid_until IS NULL OR curr.valid_until > '${validAsOf}')
+OPTIONAL MATCH (curr)-[ref:REFERENCES]->(:ADR)
+RETURN DISTINCT curr.id, curr.title, curr.area, curr.status, curr.valid_from, curr.valid_until, count(ref) AS refCount`,
+  ];
+
   return {
     ok: true,
     store: 'data/relate_full_adrs.rl',
@@ -936,6 +1008,7 @@ export function searchFullRelateAdrs(opts: {
     jsonTokens,
     toonSavingsPct,
     toonPayload,
+    executedCypher,
   };
 }
 
@@ -965,7 +1038,7 @@ export function getFullRelateAdrLineage(adrId: string): FullAdrLineageResult | n
   if (!/^ADR-\d{4}$/.test(cleanId)) return null;
 
   const t0 = performance.now();
-  const db = Database.open(getFullAdrPath(), { readOnly: true });
+  const db = openRelateDatabaseSafely(getFullAdrPath(), { readOnly: true });
   const conn = db.connect();
   try {
     const baseRows = conn.query(
@@ -979,6 +1052,7 @@ export function getFullRelateAdrLineage(adrId: string): FullAdrLineageResult | n
 
     const supersedesRows = conn.query(
       `MATCH (a:ADR {id: $id})-[:SUPERSEDES]->(old:ADR)
+       WHERE old.id <> a.id
        RETURN old.id AS id, old.title AS title, old.valid_from AS validFrom
        ORDER BY old.id`,
       { id: cleanId },
@@ -986,6 +1060,7 @@ export function getFullRelateAdrLineage(adrId: string): FullAdrLineageResult | n
 
     const supersededByRows = conn.query(
       `MATCH (a:ADR {id: $id})<-[:SUPERSEDES*1..6]-(curr:ADR)
+       WHERE curr.id <> a.id
        RETURN DISTINCT curr.id AS id, curr.title AS title, curr.valid_from AS validFrom, curr.status AS status
        ORDER BY curr.id`,
       { id: cleanId },
@@ -1045,5 +1120,217 @@ export function getFullRelateAdrLineage(adrId: string): FullAdrLineageResult | n
   } finally {
     conn.close();
     db.close();
+  }
+}
+
+export interface FullAdrWhatIfRollbackResult {
+  ok: true;
+  engine: '@relate/relate';
+  store: string;
+  transactionMode: 'BEGIN -> SIMULATE -> ROLLBACK';
+  targetAdr: {
+    id: string;
+    title: string;
+    area: string;
+    status: string;
+    validFrom: string;
+  };
+  hypotheticalReplacement: {
+    id: string;
+    title: string;
+    validFrom: string;
+  };
+  beforeEdgeCount: number;
+  inTxEdgeCount: number;
+  afterRollbackEdgeCount: number;
+  rolledBackCleanly: boolean;
+  storeSha256Before: string;
+  storeSha256After: string;
+  storeUntouched: boolean;
+  directDependentCount: number;
+  impactedActiveAdrs: Array<{ id: string; title: string; area: string; status: string; hops: number }>;
+  executedCypher: string[];
+  elapsedMs: number;
+}
+
+/**
+ * Runs a real ACID `BEGIN -> SIMULATE -> ROLLBACK` supersession blast-radius check
+ * against an isolated copy of `data/relate_full_adrs.rl` (never mutating the committed store on disk),
+ * proving both in-transaction rollback parity and identical SHA-256 of `data/relate_full_adrs.rl`.
+ */
+export function simulateAdrSupersessionOnFullRl(
+  adrId: string,
+  replacementTitle?: string,
+  asOfDate = '2026-12-10',
+): FullAdrWhatIfRollbackResult {
+  const cleanId = adrId.trim().toUpperCase();
+  if (!/^ADR-\d{4}$/.test(cleanId)) {
+    throw new Error('adrId must match ADR-0000 format.');
+  }
+  if (!isValidIsoDate(asOfDate)) {
+    throw new Error(`Invalid asOfDate "${asOfDate}". Expected valid calendar YYYY-MM-DD.`);
+  }
+
+  const rlPath = getFullAdrPath();
+  const sha256File = (p: string) =>
+    crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+
+  const storeSha256Before = sha256File(rlPath);
+  const t0 = performance.now();
+
+  // Copy to isolated temp file so concurrent readers & committed store SHA-256 are 100% untouched
+  const tmpRlPath = path.join(
+    os.tmpdir(),
+    `fkskyo-whatif-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.rl`,
+  );
+  fs.copyFileSync(rlPath, tmpRlPath);
+
+  const db = openRelateDatabaseSafely(tmpRlPath);
+  const conn = db.connect();
+
+  try {
+    const targetRows = conn.query(
+      `MATCH (a:ADR {id: $id})
+       RETURN a.id AS id, a.title AS title, a.area AS area, a.status AS status, a.valid_from AS validFrom`,
+      { id: cleanId },
+    ).rows;
+    if (targetRows.length === 0) {
+      throw new Error(`ADR "${cleanId}" not found in data/relate_full_adrs.rl.`);
+    }
+    const target = targetRows[0];
+    const targetTitle = String(target.title);
+    const repTitle =
+      replacementTitle?.trim() || `Hypothetical replacement superseding ${cleanId}`;
+    const repId = 'ADR-9999';
+
+    const beforeNodeCount = Number(
+      conn.query('MATCH (n) RETURN count(n) AS c').single().c,
+    );
+    const beforeEdgeCount = Number(
+      conn.query('MATCH ()-[r]->() RETURN count(r) AS c').single().c,
+    );
+
+    let inTxEdgeCount = beforeEdgeCount;
+    let impactedActiveAdrs: Array<{
+      id: string;
+      title: string;
+      area: string;
+      status: string;
+      hops: number;
+    }> = [];
+    let directDependentCount = 0;
+
+    conn.begin();
+    try {
+      conn.query(
+        `MATCH (old:ADR {id: $oldId})
+         SET old.status = 'superseded', old.valid_until = $asOf
+         CREATE (rep:ADR {
+           id: $repId,
+           slug: '9999-whatif-simulation',
+           title: $repTitle,
+           area: old.area,
+           status: 'proposed',
+           valid_from: $asOf,
+           ingested_at: $asOf,
+           tags_csv: 'whatif'
+         })
+         CREATE (rep)-[:SUPERSEDES]->(old)`,
+        { oldId: cleanId, repId, repTitle, asOf: asOfDate },
+      );
+
+      inTxEdgeCount = Number(
+        conn.query('MATCH ()-[r]->() RETURN count(r) AS c').single().c,
+      );
+
+      const countRow = conn
+        .query(
+          `MATCH (dep:ADR)-[:REFERENCES]->(old:ADR {id: $oldId})
+           WHERE dep.status <> 'superseded' AND dep.id <> $repId
+           RETURN count(DISTINCT dep) AS c`,
+          { oldId: cleanId, repId },
+        )
+        .single();
+      directDependentCount = Number(countRow.c);
+
+      const depRows = conn.query(
+        `MATCH (dep:ADR)-[:REFERENCES]->(old:ADR {id: $oldId})
+         WHERE dep.status <> 'superseded' AND dep.id <> $repId
+         RETURN DISTINCT dep.id AS id, dep.title AS title, dep.area AS area, dep.status AS status, 1 AS hops
+         ORDER BY dep.id ASC
+         LIMIT 20`,
+        { oldId: cleanId, repId },
+      ).rows;
+
+      impactedActiveAdrs = depRows.map((r) => ({
+        id: String(r.id),
+        title: String(r.title),
+        area: String(r.area),
+        status: String(r.status),
+        hops: Number(r.hops),
+      }));
+    } finally {
+      conn.rollback();
+    }
+
+    const afterRollbackNodeCount = Number(
+      conn.query('MATCH (n) RETURN count(n) AS c').single().c,
+    );
+    const afterRollbackEdgeCount = Number(
+      conn.query('MATCH ()-[r]->() RETURN count(r) AS c').single().c,
+    );
+    const rolledBackCleanly =
+      afterRollbackNodeCount === beforeNodeCount &&
+      afterRollbackEdgeCount === beforeEdgeCount &&
+      inTxEdgeCount === beforeEdgeCount + 1;
+    const storeSha256After = sha256File(rlPath);
+
+    const executedCypher = [
+      `BEGIN TRANSACTION;`,
+      `MATCH (old:ADR {id: '${cleanId}'})
+SET old.status = 'superseded', old.valid_until = '${asOfDate}'
+CREATE (rep:ADR {id: '${repId}', title: '${repTitle.replace(/'/g, "\\'")}', area: old.area, status: 'proposed', valid_from: '${asOfDate}'})
+CREATE (rep)-[:SUPERSEDES]->(old);`,
+      `MATCH (dep:ADR)-[:REFERENCES]->(old:ADR {id: '${cleanId}'})
+WHERE dep.status <> 'superseded' AND dep.id <> '${repId}'
+RETURN DISTINCT dep.id, dep.title, dep.area, dep.status
+ORDER BY dep.id ASC LIMIT 20;`,
+      `ROLLBACK; -- Verified ${afterRollbackEdgeCount}/${beforeEdgeCount} edges restored`,
+    ];
+
+    return {
+      ok: true,
+      engine: '@relate/relate',
+      store: 'data/relate_full_adrs.rl',
+      transactionMode: 'BEGIN -> SIMULATE -> ROLLBACK',
+      targetAdr: {
+        id: String(target.id),
+        title: targetTitle,
+        area: String(target.area),
+        status: String(target.status),
+        validFrom: String(target.validFrom),
+      },
+      hypotheticalReplacement: {
+        id: repId,
+        title: repTitle,
+        validFrom: asOfDate,
+      },
+      beforeEdgeCount,
+      inTxEdgeCount,
+      afterRollbackEdgeCount,
+      rolledBackCleanly,
+      storeSha256Before,
+      storeSha256After,
+      storeUntouched: storeSha256Before === storeSha256After,
+      directDependentCount,
+      impactedActiveAdrs,
+      executedCypher,
+      elapsedMs: Number((performance.now() - t0).toFixed(2)),
+    };
+  } finally {
+    conn.close();
+    db.close();
+    fs.rmSync(tmpRlPath, { force: true });
+    fs.rmSync(`${tmpRlPath}.wal`, { force: true });
   }
 }

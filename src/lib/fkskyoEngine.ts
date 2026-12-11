@@ -87,8 +87,27 @@ export function evaluateEdgesBiTemporal(
   knownAsOf: string = validAsOf,
 ): EvaluatedEdge[] {
   const edgeById = new Map(edges.map((e) => [e.id, e]));
+  const queryValidOk = isValidIsoDate(validAsOf);
+  const queryKnownOk = isValidIsoDate(knownAsOf);
 
   return edges.map((edge) => {
+    // Fail-closed on missing/malformed timestamps so corrupted edges never leak as active
+    if (!queryValidOk || !queryKnownOk) {
+      return { ...edge, temporalState: 'unrecorded' };
+    }
+    if (!edge.ingestedAt || !isValidIsoDate(edge.ingestedAt)) {
+      return { ...edge, temporalState: 'unrecorded' };
+    }
+    if (!edge.validFrom || !isValidIsoDate(edge.validFrom)) {
+      return { ...edge, temporalState: 'unrecorded' };
+    }
+    if (edge.validUntil !== null && !isValidIsoDate(edge.validUntil)) {
+      return { ...edge, temporalState: 'superseded' };
+    }
+    if (edge.validUntil !== null && edge.validUntil < edge.validFrom) {
+      return { ...edge, temporalState: 'superseded' };
+    }
+
     if (edge.ingestedAt > knownAsOf) {
       return { ...edge, temporalState: 'unrecorded' };
     }
@@ -96,10 +115,12 @@ export function evaluateEdgesBiTemporal(
       return { ...edge, temporalState: 'future' };
     }
 
-    // Check whether supersession was known by `knownAsOf`
+    // Half-open [validFrom, validUntil): validAsOf === validFrom is active; validAsOf === validUntil is superseded
     if (edge.validUntil !== null && edge.validUntil <= validAsOf) {
       const supersedingEdge = edge.supersededBy ? edgeById.get(edge.supersededBy) : undefined;
-      const supersessionKnown = !supersedingEdge || supersedingEdge.ingestedAt <= knownAsOf;
+      const supersessionKnown =
+        !supersedingEdge ||
+        (isValidIsoDate(supersedingEdge.ingestedAt) && supersedingEdge.ingestedAt <= knownAsOf);
       if (supersessionKnown) {
         return { ...edge, temporalState: 'superseded' };
       }
@@ -782,7 +803,9 @@ export function ingestFactEpisode(
   input: IngestEpisodeInput,
 ): IngestEpisodeResult | { ok: false; error: string } {
   const cleanTargetName = input.targetName.trim().replace(/\s+/g, '');
-  const cleanPredicate = input.predicate.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+  const rawPredicate = input.predicate.trim();
+  const hasUnsafePredicateChars = /[^A-Za-z0-9_\s-]/.test(rawPredicate);
+  const cleanPredicate = rawPredicate.toUpperCase().replace(/[\s-]+/g, '_');
   const cleanEvidence = input.evidence.trim();
   const cleanAuthor = input.author.trim() || 'fkskyoAgent';
   const ingestedAt = input.ingestedAt?.trim() || input.validFrom;
@@ -796,8 +819,12 @@ export function ingestFactEpisode(
       error: `Invalid targetKind "${String(input.targetKind)}". Allowed: Agent, Service, Decision, Incident, Policy, Artifact.`,
     };
   }
-  if (!cleanPredicate || !/^[A-Z][A-Z0-9_]*$/.test(cleanPredicate)) {
-    return { ok: false, error: 'Relationship predicate must start with a letter (e.g. USES_CACHE).' };
+  if (hasUnsafePredicateChars || !cleanPredicate || !/^[A-Z][A-Z0-9_]{0,63}$/.test(cleanPredicate)) {
+    return {
+      ok: false,
+      error:
+        'Invalid relationship predicate. Must be UPPER_SNAKE_CASE letters/digits/underscores (e.g. USES_CACHE) with no Cypher metacharacters.',
+    };
   }
   if (!cleanTargetName) {
     return { ok: false, error: 'Enter a target entity name.' };

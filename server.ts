@@ -8,13 +8,15 @@ import {
   getFullRelateAdrLineage,
   runTransactionalWhatIfOnRl,
   searchFullRelateAdrs,
+  simulateAdrSupersessionOnFullRl,
+  warmFullRelateAdrIndex,
 } from './src/lib/relateNativeStore';
 import type { EntityKind, TemporalEdge, TemporalNode } from './src/data/fkskyoScenarios';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const MODEL_NAME = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+const MODEL_NAME = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 const GEMINI_TIMEOUT_MS = 45_000;
 const SUPPORTS_THINKING_LEVEL = /^gemini-[34]/i.test(MODEL_NAME);
 
@@ -127,6 +129,27 @@ async function startServer() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       res.status(500).json({ error: msg });
+    }
+  });
+
+  // Zero-API-key Native @relate/relate ACID BEGIN -> SIMULATE -> ROLLBACK Blast-Radius on data/relate_full_adrs.rl
+  app.post('/api/relate-adrs/what-if', (req: Request, res: Response) => {
+    try {
+      const body = req.body ?? {};
+      const adrId = typeof body.adrId === 'string' ? body.adrId.trim().toUpperCase() : '';
+      if (!/^ADR-\d{4}$/.test(adrId)) {
+        res.status(400).json({ error: 'adrId must match ADR-0000 format (e.g. ADR-0555).' });
+        return;
+      }
+      const replacementTitle =
+        typeof body.replacementTitle === 'string' ? body.replacementTitle.trim().slice(0, 180) : undefined;
+      const asOfDate =
+        typeof body.asOfDate === 'string' && isValidIsoDate(body.asOfDate) ? body.asOfDate : '2026-12-10';
+      const result = simulateAdrSupersessionOnFullRl(adrId, replacementTitle, asOfDate);
+      res.json(result);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      res.status(400).json({ error: msg });
     }
   });
 
@@ -339,6 +362,11 @@ async function startServer() {
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
     console.log(`fkskyo server running on http://0.0.0.0:${port}`);
+    try {
+      warmFullRelateAdrIndex();
+    } catch {
+      // Lazy-load on first request if store is unavailable
+    }
   });
 }
 

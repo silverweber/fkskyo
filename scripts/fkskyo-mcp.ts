@@ -319,8 +319,23 @@ export async function handleMcpJsonRpc(
   if (req.method === 'tools/call') {
     try {
       await ensureSynced(state);
-      const name = String(req.params?.name ?? '');
-      const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
+      if (!req.params || typeof req.params !== 'object' || Array.isArray(req.params)) {
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32602, message: 'Invalid params: expected JSON object.' },
+        };
+      }
+      const name = typeof req.params.name === 'string' ? req.params.name : '';
+      const rawArgs = req.params.arguments;
+      if (rawArgs !== undefined && (typeof rawArgs !== 'object' || rawArgs === null || Array.isArray(rawArgs))) {
+        return {
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32602, message: 'Invalid tool arguments: expected JSON object.' },
+        };
+      }
+      const args = (rawArgs ?? {}) as Record<string, unknown>;
 
       const invalidDateError = (label: string, val: string) => ({
         jsonrpc: '2.0',
@@ -330,24 +345,30 @@ export async function handleMcpJsonRpc(
           message: `Invalid ${label} "${val}". Expected a valid calendar YYYY-MM-DD date.`,
         },
       });
+      const invalidParamError = (message: string) => ({
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32602, message },
+      });
 
       if (name === 'compile_bitemporal_context') {
+        if (typeof args.task_query !== 'string' || !args.task_query.trim()) {
+          return invalidParamError('Missing or empty required parameter "task_query".');
+        }
         const valid = String(args.valid_as_of ?? '2026-12-08');
         const known = String(args.known_as_of ?? valid);
         if (!isValidIsoDate(valid)) return invalidDateError('valid_as_of', valid);
         if (!isValidIsoDate(known)) return invalidDateError('known_as_of', known);
         const budget = args.token_budget !== undefined ? Number(args.token_budget) : 160;
         if (!Number.isFinite(budget) || budget <= 0) {
-          return {
-            jsonrpc: '2.0',
-            id,
-            error: {
-              code: -32602,
-              message: `Invalid token_budget "${String(args.token_budget)}". Expected a positive finite number.`,
-            },
-          };
+          return invalidParamError(
+            `Invalid token_budget "${String(args.token_budget)}". Expected a positive finite number.`,
+          );
         }
         const active = await queryActiveEdgeIdsFromRelate(valid, known);
+        if (!active) {
+          throw new Error('Relate WASM bi-temporal query returned null; refusing silent in-memory fallback.');
+        }
         const compiled = compileAgentContext({
           nodes: state.nodes,
           edges: state.edges,
@@ -356,7 +377,7 @@ export async function handleMcpJsonRpc(
           validAsOf: valid,
           knownAsOf: known,
           tokenBudget: budget,
-          wasmActiveEdges: active?.edges ?? null,
+          wasmActiveEdges: active.edges,
         });
         return {
           jsonrpc: '2.0',
@@ -366,7 +387,8 @@ export async function handleMcpJsonRpc(
               {
                 type: 'text',
                 text: JSON.stringify({
-                  engine: compiled.engineSource,
+                  engine: '@relate/relate-wasm',
+                  engineSource: compiled.engineSource,
                   toonTokens: compiled.toonTokens,
                   formatSavingsPercent: compiled.formatSavingsPercent,
                   staleFactsBlocked: compiled.staleFactsBlocked,
@@ -409,16 +431,35 @@ export async function handleMcpJsonRpc(
       }
 
       if (name === 'ingest_fact_with_supersession') {
-        const resolvedSourceId = resolveNodeId(state, String(args.source_id ?? ''));
+        if (
+          typeof args.source_id !== 'string' ||
+          !args.source_id.trim() ||
+          typeof args.predicate !== 'string' ||
+          !args.predicate.trim() ||
+          typeof args.target_name !== 'string' ||
+          !args.target_name.trim() ||
+          typeof args.evidence !== 'string' ||
+          !args.evidence.trim()
+        ) {
+          return invalidParamError(
+            'Missing required string parameters: source_id, predicate, target_name, valid_from, and evidence are required.',
+          );
+        }
+        const validFrom = String(args.valid_from ?? '');
+        const ingestedAt = String(args.ingested_at ?? validFrom);
+        if (!isValidIsoDate(validFrom)) return invalidDateError('valid_from', validFrom);
+        if (!isValidIsoDate(ingestedAt)) return invalidDateError('ingested_at', ingestedAt);
+
+        const resolvedSourceId = resolveNodeId(state, args.source_id);
         const res = ingestFactEpisode(state.nodes, state.edges, {
           sourceId: resolvedSourceId,
-          predicate: String(args.predicate ?? ''),
-          targetName: String(args.target_name ?? ''),
+          predicate: args.predicate,
+          targetName: args.target_name,
           targetKind: (String(args.target_kind ?? 'Policy') as EntityKind),
-          validFrom: String(args.valid_from ?? '2026-12-08'),
-          ingestedAt: String(args.ingested_at ?? args.valid_from ?? '2026-12-08'),
+          validFrom,
+          ingestedAt,
           author: String(args.author ?? 'MCPAgent'),
-          evidence: String(args.evidence ?? ''),
+          evidence: args.evidence,
         });
         if (!res.ok) {
           return {
@@ -495,7 +536,10 @@ export async function handleMcpJsonRpc(
       }
 
       if (name === 'import_git_adr_history') {
-        const rawText = String(args.raw_text ?? '');
+        if (typeof args.raw_text !== 'string' || !args.raw_text.trim()) {
+          return invalidParamError('Missing or empty required parameter "raw_text".');
+        }
+        const rawText = args.raw_text;
         const defaultDate = String(args.default_date ?? '2026-12-08');
         if (!isValidIsoDate(defaultDate)) return invalidDateError('default_date', defaultDate);
         const res = ingestGitOrAdrHistory(state.nodes, state.edges, rawText, defaultDate);
@@ -535,6 +579,16 @@ export async function handleMcpJsonRpc(
       }
 
       if (name === 'simulate_what_if_supersession') {
+        if (
+          typeof args.source_id !== 'string' ||
+          !args.source_id.trim() ||
+          typeof args.predicate !== 'string' ||
+          !args.predicate.trim() ||
+          typeof args.target_name !== 'string' ||
+          !args.target_name.trim()
+        ) {
+          return invalidParamError('Missing required parameters: source_id, predicate, and target_name are required.');
+        }
         const validFrom = String(args.valid_from ?? '2026-12-09');
         const validAsOf = String(args.valid_as_of ?? '2026-12-08');
         const knownAsOf = String(args.known_as_of ?? validAsOf);
@@ -542,7 +596,7 @@ export async function handleMcpJsonRpc(
         if (!isValidIsoDate(validAsOf)) return invalidDateError('valid_as_of', validAsOf);
         if (!isValidIsoDate(knownAsOf)) return invalidDateError('known_as_of', knownAsOf);
 
-        const resolvedSourceId = resolveNodeId(state, String(args.source_id ?? ''));
+        const resolvedSourceId = resolveNodeId(state, args.source_id);
         const causalSrcId = resolveNodeId(
           state,
           String(args.causal_src_id ?? state.fallbackSeedIds[0] ?? ''),
@@ -552,21 +606,26 @@ export async function handleMcpJsonRpc(
           String(args.causal_dst_id ?? state.causalTargetNodeId ?? ''),
         );
 
-        const sim = runTransactionalWhatIfOnRl({
-          nodes: state.nodes,
-          edges: state.edges,
-          sourceId: resolvedSourceId,
-          predicate: String(args.predicate ?? ''),
-          targetName: String(args.target_name ?? ''),
-          targetKind: String(args.target_kind ?? 'Policy') as EntityKind,
-          validFrom,
-          ingestedAt: validFrom,
-          validAsOf,
-          knownAsOf,
-          evidence: args.evidence ? String(args.evidence) : undefined,
-          causalSrcId: causalSrcId || undefined,
-          causalDstId: causalDstId || undefined,
-        });
+        let sim;
+        try {
+          sim = runTransactionalWhatIfOnRl({
+            nodes: state.nodes,
+            edges: state.edges,
+            sourceId: resolvedSourceId,
+            predicate: args.predicate,
+            targetName: args.target_name,
+            targetKind: String(args.target_kind ?? 'Policy') as EntityKind,
+            validFrom,
+            ingestedAt: validFrom,
+            validAsOf,
+            knownAsOf,
+            evidence: args.evidence ? String(args.evidence) : undefined,
+            causalSrcId: causalSrcId || undefined,
+            causalDstId: causalDstId || undefined,
+          });
+        } catch (simErr) {
+          return invalidParamError(simErr instanceof Error ? simErr.message : String(simErr));
+        }
 
         return {
           jsonrpc: '2.0',
@@ -632,7 +691,17 @@ async function runStdioServer(): Promise<void> {
     if (!trimmed) continue;
     try {
       const req = JSON.parse(trimmed);
-      const res = await handleMcpJsonRpc(req, state);
+      if (!req || typeof req !== 'object' || Array.isArray(req) || typeof (req as { method?: unknown }).method !== 'string') {
+        const reqId = req && typeof req === 'object' && 'id' in req ? (req as { id?: string | number | null }).id ?? null : null;
+        process.stdout.write(
+          `${JSON.stringify({ jsonrpc: '2.0', id: reqId, error: { code: -32600, message: 'Invalid Request: expected JSON-RPC 2.0 object with string method.' } })}\n`,
+        );
+        continue;
+      }
+      const res = await handleMcpJsonRpc(
+        req as { jsonrpc?: string; id?: string | number | null; method: string; params?: Record<string, unknown> },
+        state,
+      );
       if (res) {
         process.stdout.write(`${JSON.stringify(res)}\n`);
       }
