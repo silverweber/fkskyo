@@ -1,7 +1,8 @@
 # Devpost Submission Copy & 90-Second Demo Script — `fkskyo`
 
 > Target Event: **Relate by Neo4j Hackathon 2026 ("Context, Connected")** (`relate.devpost.com`)  
-> Submission Deadline: **December 11, 2026 @ 6:00 PM PST**  
+> Live Demo: **[https://fkskyo.ai.studio](https://fkskyo.ai.studio)**  
+> Repository: **[https://github.com/silverweber/fkskyo](https://github.com/silverweber/fkskyo)** (MIT License)  
 > Required GitHub Topic: `relate` *(recommended: `relate-neo4j-hackathon`)*
 
 ---
@@ -22,24 +23,30 @@ Instead of proving our idea on a toy synthetic dataset, we pointed **`fkskyo`** 
 ---
 
 ### What It Does
-**`fkskyo`** is a deterministic **bi-temporal memory compiler & ACID what-if simulator** built on **Relate by Neo4j** (`@relate/relate` native C-ABI + `@relate/relate-wasm` in-browser):
+**`fkskyo`** is a deterministic **bi-temporal memory compiler & ACID what-if simulator** built on **Relate by Neo4j** (`@relate/relate` native C-ABI + `@relate/relate-wasm` in-browser), live at **[https://fkskyo.ai.studio](https://fkskyo.ai.studio)** with zero API keys required:
 
-1. **60-Second Proof Tour (Zero API Keys, In-Browser + Native `.rl`):**
-   - **Step 1 — Watch Flat RAG Fail:** Queries real superseded Relate ADRs (`ADR-0157` → `ADR-0383`, `ADR-0011` → `ADR-0017`/`ADR-0023`, `ADR-0004` → `ADR-0014`/`ADR-0050`) side-by-side so you immediately see obsolete decisions leaking under BM25 while `fkskyo` traverses `:SUPERSEDES*1..6` in Relate.
-   - **Step 2 — Deterministic Cypher 25 + Bi-Temporal Time Travel:** Slide `valid_at` across historical dates (`2026-09-15` → `2026-10-15` → `2026-12-10`) to watch `ADR-0107`, `ADR-0045`, and `ADR-0051` flip live between active and superseded, inspect the exact Cypher 25 executed, and see real `o200k_base` BPE token savings (TOON vs. compact JSON).
-   - **Step 3 — Zero-Mutation ACID `ROLLBACK` What-If Simulator:** Click **"Simulate Superseding This ADR"** on high-fan-in ADRs like `ADR-0555` (36 active downstream `:REFERENCES` dependents) or `ADR-0042` (34 dependents). Relate runs `BEGIN` → insert proposed replacement → measure `:REFERENCES` blast radius → `ROLLBACK`, returning exact edge counts (`before === after`) and matching SHA-256 store hashes proving zero mutation.
-2. **1-Command Live Repo Ingest (`ingest-repo`):** Point `npx tsx scripts/fkskyo-cli.ts ingest-repo ./docs/adr --out ./repo.rl` at any repository's ADRs or git history to build a queryable single-file `.rl` database immediately.
-3. **7-Tool Stdio MCP Server (`scripts/fkskyo-mcp.ts`):** Drops directly into Claude Code, Cursor, or Codex with native `.rl` persistence (`--persist ./memory.rl`), bi-temporal context compilation, `SHORTEST 1` causal path proofs, iterative Deletion-Minimal Witness extraction, counterfactual truth-flip diffs, and ACID `ROLLBACK` what-if simulation.
+1. **Verify (Split Verdict Ledger + Live `:SUPERSEDES` Lineage Graph):**
+   - Queries real superseded Relate ADRs (`ADR-0004 → ADR-0050`, `ADR-0012 → ADR-0014`, `ADR-0157 → ADR-0602`) or any of the 788 ADRs via `⌘K` Command Palette side-by-side so you immediately see obsolete decisions leaking under Flat RAG (BM25) while `fkskyo` traverses `<-[:SUPERSEDES*1..6]-` in Relate.
+   - Includes an interactive SVG **Causal Supersession & Reference Graph**, a slide-over **Inspect Cypher 25 / TOON** proof sheet (with real `o200k_base` BPE token counts), and a one-click **Simulate superseding** bridge into Time Travel.
+2. **Time Travel & Zero-Mutation ACID `ROLLBACK` Blast-Radius Studio:**
+   - Scrub `valid_at` across historical dates (`2026-09-15 → 2026-10-15 → 2026-11-15 → 2026-12-10`) to watch `ADR-0045 → ADR-0574`, `ADR-0107 → ADR-0426`, and `ADR-0051 → ADR-0065` flip live between active and superseded.
+   - Simulate superseding high-fan-in ADRs (`ADR-0555` with 36 active downstream `:REFERENCES` dependents, `ADR-0042`, `ADR-0186`, or any custom `ADR-XXXX`). Native `@relate/relate` executes `BEGIN → SIMULATE → ROLLBACK`, rendering an interactive radial `:REFERENCES` shockwave graph, exact edge counts (`4899 → 4900 → 4899`), and a verified **`SHA-256 untouched`** receipt.
+3. **Cypher 25 X-Ray Lab & 1-Command Live Repo Ingest (`ingest-repo`):**
+   - Execute 5 live `@relate/relate-wasm` presets (`Active Facts`, `SHORTEST 1 Path`, `Superseded Edges`, `Predicate Density`, `Graph Nodes`) or arbitrary Cypher 25 queries directly in the browser, or open the **Ingest & Local Kit** drawer to ingest facts/ADR markdown and export snapshots.
+   - Point `npx tsx scripts/fkskyo-cli.ts ingest-repo ./docs/adr --out ./repo.rl` at any repository's ADRs to build a durable single-file `.rl` database immediately.
+4. **7-Tool Stdio MCP Server (`scripts/fkskyo-mcp.ts`):**
+   - Drops directly into Claude Code, Claude Desktop, or Cursor with native `.rl` persistence (`--persist ./memory.rl`), bi-temporal context compilation, `SHORTEST 1` causal path proofs, iterative Deletion-Minimal Witness extraction, counterfactual truth-flip diffs, Git/ADR import, and ACID `ROLLBACK` what-if simulation.
 
 ---
 
 ### How We Built It with Relate by Neo4j
-Every surface explicitly displays whether it is backed by native **`@relate/relate`** (`.rl` C-ABI) or **`@relate/relate-wasm`** (browser), with zero silent in-memory JS fallbacks and a collapsible **Inspect Cypher** drawer on every screen:
+Zero silent in-memory JS fallbacks: every surface executes live Cypher 25 on native **`@relate/relate`** (`.rl` C-ABI) or **`@relate/relate-wasm`** (browser), with an **Inspect Cypher 25** slide-over sheet on Verify and full interactive query execution in Cypher Lab:
 
-- **3 Committed Native `.rl` Stores:** `data/relate_full_adrs.rl` (**788** `:ADR`, **7** `:Area`, **98** `:Tag`, **125** `:SUPERSEDES`, **2,579** `:REFERENCES`, **4,899** total edges), `data/real_repo_history.rl`, and `data/fkskyo_enterprise.rl`. Judges can inspect them directly with `relate -d data/relate_full_adrs.rl --read-only "..."`.
-- **Cypher 25 & Native Indexes:** 100% parameterized `UNWIND $rows` ingestion (hardened against quotes, backslashes, and injection), transitive `<-[:SUPERSEDES*1..6]-` lineage resolution, directed Cypher 25 `SHORTEST 1` causal path proofs, and native `ADR(id)` / `Entity(id)` indexes.
+- **3 Committed Native `.rl` Stores:** `data/relate_full_adrs.rl` (`1,016 KB`, **788** `:ADR`, **7** `:Area`, **98** `:Tag`, **125** `:SUPERSEDES`, **2,579** `:REFERENCES`, **893** nodes / **4,899** total edges), `data/fkskyo_enterprise.rl` (`116 KB`, 60N / 96E), and `data/real_repo_history.rl` (`52 KB`, 12N / 14E). Judges can inspect them directly with `relate -d data/relate_full_adrs.rl --read-only "..."`.
+- **Cypher 25 & Native Indexes:** 100% parameterized `UNWIND $rows` ingestion (hardened against quotes, backslashes, and Cypher injection), transitive `<-[:SUPERSEDES*1..6]-` lineage resolution, directed Cypher 25 `SHORTEST 1` causal path proofs, and native `ADR(id)` / `Entity(id)` indexes.
 - **ACID `BEGIN` / `ROLLBACK` Counterfactual Transactions:** `simulateAdrSupersessionOnFullRl` and `runTransactionalWhatIfOnRl` execute real native `@relate/relate` transactions so agents can quantify downstream blast radius before committing a breaking decision.
 - **Directed PPR + Exact-Ceiling Real BPE TOON Packer:** Combines Relate's bi-temporal subgraph with Directed Personalized PageRank and OpenAI's real `o200k_base` BPE tokenizer (`gpt-tokenizer`) to pack active context strictly within any token cap.
+- **45 Automated Tests + 6-Layer Judge Verification (`npm run verify:judge`):** Covers cyclic `:SUPERSEDES` termination, timestamp boundaries, Cypher injection resistance, SHA-256 ACID rollback invariance, cross-process `.rl` persistence, lock contention, all 7 stdio MCP JSON-RPC 2.0 tools, and `@relate/relate-wasm` parity.
 
 ---
 
@@ -70,22 +77,22 @@ SHA-256 sealed eval (`7d372e35819a...`) across **15** multi-hop `:SUPERSEDES*` c
 ---
 
 ### Mandatory Disclosures (Official Rules)
-- **AI Assistance:** AI coding assistants were used during development for scaffolding, refactoring, test writing, and documentation editing; all system design, Relate Cypher 25 queries, benchmark harnesses, and live verification were engineered and validated during the contest period.
+- **AI Assistance:** **Gemini** was the sole AI coding assistant used during development for scaffolding, UI implementation, refactoring, test writing, and documentation editing; all system design, Relate Cypher 25 queries, benchmark harnesses, and live verification were engineered and validated during the contest period.
 - **Template Origin:** Bootstrapped from Google's `aistudio-repository-template` (React + Vite + Express shell). All Relate integration, committed `.rl` stores, bi-temporal compiler, ACID what-if simulator, CLI, 7-tool MCP server, and benchmarks were created specifically for this hackathon.
-- **Optional External APIs:** `gemini-3.5-flash-lite` is used only for optional live LLM showdown/extraction endpoints and generating the saved baseline comparison logs (`gemini-2.5-flash` returned HTTP 404 on newer keys). Zero API keys are needed to run the app, 60-Second Proof Tour, CLI, MCP server, `--replay`, or `npm run verify:judge`.
+- **Optional External APIs:** `gemini-3.5-flash-lite` is used only for optional live LLM showdown/extraction endpoints and generating the saved baseline comparison logs (`gemini-2.5-flash` returned HTTP 404 on newer keys). Zero API keys are needed to run the web app, CLI, MCP server, `--replay`, or `npm run verify:judge`.
 
 ---
 
 ## 3. Second-by-Second 90-Second Screen-Capture Demo Script
 
 **Setup before hitting record:**
-- Browser open to `http://localhost:3000` (defaults to **`Relate ADRs (Real)`** with the **60-Second Proof Tour** bar visible at the top).
+- Browser open to **`https://fkskyo.ai.studio`** (or `http://localhost:3000`) on the default **Verify** tab.
 - Terminal window ready side-by-side (or split-tab) in the `fkskyo` repo directory with large readable font.
 
 | Timestamp | Screen / Action | Spoken Voiceover (Tight, Direct, Zero Fluff) |
 | :--- | :--- | :--- |
-| **0:00 – 0:15** | **Browser (`Compiler` tab, Step 1 of Proof Tour active):** Show `ADR-0157` query running against `data/relate_full_adrs.rl`. Point cursor at the red **Flat BM25** card leaking obsolete `ADR-0157`, then at the green **`fkskyo`** card resolving active `ADR-0383` via `:SUPERSEDES`. | *"AI agents hallucinate whenever architecture evolves. Here are all 788 of Relate by Neo4j's own real ADRs inside a single `.rl` file. Ask Flat BM25 about `ADR-0157`—it leaks the obsolete ADR in red. `fkskyo` traverses Relate's `:SUPERSEDES` graph and resolves the active replacement, `ADR-0383`, in milliseconds."* |
-| **0:15 – 0:40** | **Click Step 2 (`Time Travel`):** Show `ADR-0107` (`JSONL default output`). Click **Inspect Cypher** to reveal the live Cypher 25 statement and click an ADR card to expand its live `:SUPERSEDES` proof path. Drag the **Bi-Temporal Date Slider** from `2026-10-15` (shows `ADR-0107` **ACTIVE**) to `2026-12-10` (flips visibly to `ADR-0426`, blocking `ADR-0107`). Highlight the `o200k_base` TOON vs. JSON token delta. | *"Click Step 2 for real bi-temporal time travel—open Inspect Cypher and click any ADR for its live `:SUPERSEDES` proof path. On October 15, `ADR-0107` governed JSONL stdout. Slide to December 10 and Relate flips live to `ADR-0426`, packing compact TOON with 18% fewer real BPE tokens."* |
-| **0:40 – 1:00** | **Click Step 3 (`ACID ROLLBACK What-If`):** Select `ADR-0555`, click **"Simulate Superseding This ADR"**. Show the 36 active `:REFERENCES` downstream ADRs impacted, the `4899 → 4900 → 4899` rollback edge count, and the green **`SHA-256 UNTOUCHED`** receipt. | *"Before retiring a core ADR, click Step 3. `fkskyo` runs a real native Relate `BEGIN → SIMULATE → ROLLBACK` transaction on `ADR-0555`, lists all 36 active downstream ADRs referencing it, rolls back cleanly, and proves via SHA-256 that `data/relate_full_adrs.rl` was never mutated."* |
+| **0:00 – 0:18** | **Browser (`Verify` tab, default Case `01. Snapshot codecs`):** Point to the left **Flat RAG · BM25** verdict leaking retired `ADR-0004` (crossed out in crimson), then to the right **`fkskyo · Cypher 25`** verdict resolving active `ADR-0050`, plus the live **Causal Supersession & Reference Graph** below. Click **Inspect Cypher 25** to slide open the live Cypher 25 + TOON sheet, then press `Esc`. | *"AI agents hallucinate whenever architecture evolves. Here are all 788 of Relate by Neo4j's own real ADRs inside a single `.rl` file. Ask Flat BM25 about snapshot codecs—it leaks retired `ADR-0004`. `fkskyo` traverses Relate's `:SUPERSEDES` graph and resolves active `ADR-0050` in under a millisecond—with the exact Cypher 25 and compact TOON payload one click away."* |
+| **0:18 – 0:42** | **Click `Time Travel` tab (Key `2`):** Select **`02. JSONL Stdout`** and scrub the bi-temporal date slider from `2026-09-28` (`ADR-0107` active) to `2026-12-10` (flips live to `ADR-0426`). Scroll slightly to the **ACID Rollback Blast-Radius Studio** showing `ADR-0555`: highlight the 36 active downstream `:REFERENCES` radial shockwave, `4899 → 4900 → 4899`, and **`Rolled back cleanly · SHA-256 untouched`**. | *"In Time Travel, drag the date scrubber to see what governed on any past date—on September 28, `ADR-0107` governed JSONL stdout; by December 10 it flipped to `ADR-0426`. Below, `fkskyo` runs a real native Relate `BEGIN → SIMULATE → ROLLBACK` transaction on `ADR-0555`, mapping all 36 active downstream ADRs referencing it while proving via SHA-256 that the `.rl` file was never mutated."* |
+| **0:42 – 1:00** | **Click `Cypher Lab` (Key `3`) & press `⌘K`:** Click preset `02. SHORTEST 1 Path` to execute live Cypher 25 in `@relate/relate-wasm` right in the browser, then open `⌘K` and type `WAL` to jump straight to any of the 788 ADRs. Press `T` briefly to flash **Moonlit Sumi** dark mode. | *"Cypher Lab runs live Cypher 25—including `SHORTEST 1` causal paths—right inside the browser via `@relate/relate-wasm`, and `⌘K` searches all 788 ADRs live against the native `.rl` store."* |
 | **1:00 – 1:15** | **Terminal (split view):** Run `relate -d data/relate_full_adrs.rl --read-only "MATCH (a:ADR)-[:SUPERSEDES*1..4]->(b:ADR) RETURN a.id, b.id LIMIT 10"`, show `npx tsx scripts/fkskyo-cli.ts ingest-repo ./docs/adr --out ./repo.rl`, and highlight the 7-tool stdio MCP server config (`scripts/fkskyo-mcp.ts --persist ./memory.rl`). | *"Because `fkskyo` writes standard single-file `.rl` stores, judges can query `data/relate_full_adrs.rl` directly with the `relate` CLI, ingest their own ADRs in one command with `ingest-repo`, or plug our 7-tool stdio MCP server straight into Claude Code or Cursor."* |
-| **1:15 – 1:30** | **Browser (`Compare` tab) + Terminal:** Show the **Frozen 40-Question LLM-vs-fkskyo Table** (`95%` [38/40] & `0.7 ms` p50 vs. Flat LLM RAG `35%`, Filtered RAG `17.5%`, Ad-Hoc LLM Cypher `50%`) alongside `npm run bench:llm -- --replay` and `npm run verify:judge` (`6/6 PASSED`, 0 API keys). | *"Across 40 frozen questions on Relate's own ADRs, `fkskyo` hits 95% clean pass at 0.7 milliseconds—100% on all 35 in-graph queries—while ad-hoc LLM Cypher scores 50% by reversing `:SUPERSEDES` edges. Verify every number offline with zero API keys via `npm run verify:judge`. Thanks for watching."* |
+| **1:15 – 1:30** | **Browser (`Benchmarks` tab, Key `4`) + Terminal:** Show the **Frozen 40-Question Benchmark** (`95.0%` [38/40] & `0.7 ms` p50 vs. Flat LLM RAG `35%`, Filtered RAG `17.5%`, Ad-Hoc LLM Cypher `50%`) and **94/94** census alongside `npm run verify:judge` (`6/6 PASSED`, 45 tests, 0 API keys). | *"Across 40 frozen questions on Relate's own ADRs, `fkskyo` hits 95% clean pass at 0.7 milliseconds—100% on all 35 in-graph queries—while ad-hoc LLM Cypher scores 50% by reversing `:SUPERSEDES` edges. Verify every number offline with zero API keys via `npm run verify:judge`. Thanks for watching."* |

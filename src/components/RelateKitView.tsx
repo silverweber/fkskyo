@@ -50,20 +50,23 @@ function formatCellValue(val: unknown): string {
   }
 }
 
-const CLI_AND_MCP_SNIPPET = `# 1. Query all 788 Relate ADRs read-only
-npx tsx scripts/fkskyo-cli.ts verify \\
-  --store data/relate_full_adrs.rl \\
-  --query "ADR-0004 snapshot codecs"
+const CLI_AND_MCP_SNIPPET = `# 1. Query all 788 Relate ADRs read-only via @relate/relate
+npx tsx scripts/fkskyo-cli.ts query-rl \\
+  --db data/relate_full_adrs.rl \\
+  "MATCH (a:ADR {id: 'ADR-0004'})<-[:SUPERSEDES*1..4]-(curr:ADR) RETURN curr.id, curr.title"
 
-# 2. Run frozen 40-question eval offline
+# 2. Ingest your own repo's ADRs into a single .rl file
+npx tsx scripts/fkskyo-cli.ts ingest-repo ./docs/adr --out ./my_repo.rl
+
+# 3. Run frozen 40-question eval offline (0 API keys)
 npm run bench:llm -- --replay
 
-# 3. Connect Claude Desktop / Cursor via stdio MCP
+# 4. Connect Claude Desktop / Cursor via stdio MCP (7 tools)
 {
   "mcpServers": {
     "fkskyo": {
       "command": "npx",
-      "args": ["tsx", "scripts/fkskyo-mcp.ts"]
+      "args": ["tsx", "scripts/fkskyo-mcp.ts", "--persist", "./memory.rl"]
     }
   }
 }`;

@@ -109,18 +109,146 @@ Across **all 94 real superseded ADRs** with an active transitive successor in `d
 
 ---
 
-## How Relate Is Used
+## Interactive Web App Guide
 
-Zero silent in-memory JS fallbacks: every UI surface, CLI command, and MCP response explicitly badges whether it executed on native **`@relate/relate`** (`.rl` C-ABI) or in-browser **`@relate/relate-wasm`**, and every UI screen includes a collapsible **Inspect Cypher** drawer showing the exact live Cypher 25 query executed.
+Live at **[https://fkskyo.ai.studio](https://fkskyo.ai.studio)** (or `http://localhost:3000` locally), organized into 4 focused views with **Daylight Washi** and **Moonlit Sumi** themes:
+
+| View | Shortcut | What It Demonstrates |
+| :--- | :--- | :--- |
+| **Verify** | Key `1` | Side-by-side **Split Verdict Ledger** comparing Flat RAG (BM25) against `fkskyo`'s deterministic Cypher 25 `:SUPERSEDES` traversal across all 788 real Relate ADRs (e.g. `ADR-0004 → ADR-0050`, `ADR-0012 → ADR-0014`, `ADR-0157 → ADR-0602`), plus an interactive SVG **Causal Supersession & Reference Graph**, a one-click **Simulate superseding** bridge, and a slide-over **Inspect Cypher 25 / TOON** proof sheet. |
+| **Time Travel** | Key `2` | Bi-temporal era scrubber showing what governed on any historical date vs. today (`ADR-0045 → ADR-0574`, `ADR-0107 → ADR-0426`, `ADR-0051 → ADR-0065`), paired with the **ACID Rollback Blast-Radius Studio** (`BEGIN → SIMULATE → ROLLBACK`) and interactive radial `:REFERENCES` shockwave constellation with SHA-256 untouched-file verification. |
+| **Cypher Lab** | Key `3` | Live in-browser **Cypher 25 X-Ray Lab** running directly on `@relate/relate-wasm` with 5 runnable presets (`Active Facts`, `SHORTEST 1 Path`, `Superseded Edges`, `Predicate Density`, `Graph Nodes`), custom query execution, and a slide-over **Ingest & Local Kit** drawer (single-fact, bulk, Git/ADR import, snapshot export/import, and copyable CLI/MCP commands). |
+| **Benchmarks** | Key `4` | Full frozen 40-question LLM vs. `fkskyo` ledger (`SHA-256` sealed), exhaustive 94-ADR superseded corpus census, transparent engineering limits, offline `--replay` command, and optional live Gemini A/B showdown. |
+| **Command Palette** | `⌘K` / `Ctrl+K` | Live debounced search across all 788 ADRs in `data/relate_full_adrs.rl`, view jumping, and studio theme toggle (`T`). |
+
+---
+
+## How it uses Relate
+
+**Relate mode: Single file (`.rl`)** — Single-file mode lets us pack all 788 real ADRs (893 nodes and 4,899 edges) into one portable ~1 MB `.rl` file committed right in Git, so anyone can clone the repo and run read-only queries, CLI/MCP tools, or ACID `ROLLBACK` previews offline with zero database server or Docker setup. It also makes SHA-256 verification trivial, proving the committed graph file is byte-for-byte untouched after every speculative what-if simulation.
+
+Zero silent in-memory JS fallbacks: every UI surface, CLI command, and MCP response executes directly against native **`@relate/relate`** (`.rl` C-ABI) or in-browser **`@relate/relate-wasm`** (in-memory for the browser Cypher Lab), and the UI exposes the exact live Cypher 25 queries via the **Inspect Cypher 25** sheet and **Cypher Lab**.
 
 | Relate Feature | Where `fkskyo` Uses It | Concrete Code / Artifact |
 | :--- | :--- | :--- |
-| **Native C-ABI `.rl` Stores** | 3 committed single-file `.rl` databases (`relate_full_adrs.rl`, `real_repo_history.rl`, `fkskyo_enterprise.rl`), read-only explorer, `ingest-repo`, incremental ACID writes | `src/lib/relateNativeStore.ts`, `data/*.rl`, `scripts/build-relate-stores.ts` |
-| **In-Browser `@relate/relate-wasm`** | Zero-install browser graph sync, live bi-temporal filtering, interactive Cypher 25 console, and 60-Second Proof Tour | `src/lib/relateWasm.ts`, `src/components/ProofTourBar.tsx`, `src/components/RelateKitView.tsx` |
-| **Cypher 25 `UNWIND` & Variable-Length Paths** | Parameterized `UNWIND $rows` ingestion (safe against quotes/backslashes/injection), transitive `<-[:SUPERSEDES*1..6]-` chains, and directed `SHORTEST 1` causal path proofs | `src/lib/relateWasm.ts`, `src/lib/relateNativeStore.ts` |
+| **Native C-ABI `.rl` Stores** | 3 committed single-file `.rl` databases: `data/relate_full_adrs.rl` (`1,016 KB`, 893 nodes / 4,899 edges), `data/fkskyo_enterprise.rl` (`116 KB`, 60 nodes / 96 edges), and `data/real_repo_history.rl` (`52 KB`, 12 nodes / 14 edges) — read-only search, `ingest-repo`, incremental ACID writes | `src/lib/relateNativeStore.ts`, `data/*.rl`, `scripts/build-relate-stores.ts` |
+| **In-Browser `@relate/relate-wasm`** | Zero-install browser graph sync, live bi-temporal filtering, interactive Cypher 25 X-Ray Lab (5 presets + arbitrary Cypher), `SHORTEST 1` paths, and counterfactual truth-flip diffs | `src/lib/relateWasm.ts`, `src/components/RelateKitView.tsx`, `src/components/IngestView.tsx` |
+| **Cypher 25 `UNWIND` & Variable-Length Paths** | Parameterized `UNWIND $rows` ingestion (hardened against quotes, backslashes, and Cypher injection), transitive `<-[:SUPERSEDES*1..6]-` lineage chains, and directed `SHORTEST 1` causal path proofs | `src/lib/relateWasm.ts`, `src/lib/relateNativeStore.ts`, `src/components/CompareView.tsx`, `src/components/AdrLineageGraph.tsx` |
 | **Native Indexes** | `CREATE INDEX adr_id_idx FOR (a:ADR) ON (a.id)` and `CREATE INDEX entity_id_idx FOR (n:Entity) ON (n.id)` enabling sub-3 ms indexed seeks up to 2M edges | `scripts/build-relate-stores.ts`, `src/lib/scaleBenchmark.ts` |
-| **ACID `BEGIN` / `ROLLBACK` What-If** | Zero-mutation supersession blast-radius simulation: inserts proposed replacement inside `conn.begin()`, measures `:REFERENCES` impact + edge delta, executes `conn.rollback()`, and returns a verified SHA-256 untouched-store receipt | `simulateAdrSupersessionOnFullRl` & `runTransactionalWhatIfOnRl` in `src/lib/relateNativeStore.ts`, `POST /api/relate-adrs/what-if` |
-| **7-Tool Stdio MCP Server** | Connects Claude Code / Cursor / Codex via JSON-RPC 2.0 (`compile_bitemporal_context`, `shortest_causal_path`, `counterfactual_truth_flip_diff`, `ingest_fact_with_supersession`, `prove_minimal_causal_witness`, `import_git_adr_history`, `simulate_what_if_supersession`) with native `.rl` persistence (`--persist ./memory.rl`) | `scripts/fkskyo-mcp.ts` |
+| **ACID `BEGIN` / `ROLLBACK` What-If** | Zero-mutation supersession blast-radius simulation: inserts proposed replacement inside `conn.begin()`, measures `:REFERENCES` impact + edge delta (`4899 → 4900 → 4899`), executes `conn.rollback()`, and returns a verified SHA-256 untouched-store receipt | `simulateAdrSupersessionOnFullRl` & `runTransactionalWhatIfOnRl` in `src/lib/relateNativeStore.ts`, `POST /api/relate-adrs/what-if`, `src/components/CompilerWorkbench.tsx`, `src/components/BlastRadiusGraph.tsx` |
+| **7-Tool Stdio MCP Server** | Connects Claude Code / Cursor / Codex via JSON-RPC 2.0 with optional native `.rl` persistence (`--persist ./memory.rl`) | `scripts/fkskyo-mcp.ts` |
+
+---
+
+## CLI Reference (`scripts/fkskyo-cli.ts`)
+
+Run any command via `npx tsx scripts/fkskyo-cli.ts <command>` (or `npm run cli -- <command>`):
+
+| Command | Purpose | Example |
+| :--- | :--- | :--- |
+| `ingest-repo` | Scan any repo or ADR markdown directory and write a durable native `.rl` store via `@relate/relate` | `npx tsx scripts/fkskyo-cli.ts ingest-repo ./docs/adr --out ./my_repo.rl` |
+| `query-rl` | Run read-only Cypher 25 directly on any `.rl` store via `@relate/relate` | `npx tsx scripts/fkskyo-cli.ts query-rl --db data/relate_full_adrs.rl "MATCH (a:ADR) RETURN count(a)"` |
+| `what-if` | Run rollback-safe ACID `BEGIN`/`ROLLBACK` supersession simulation via `@relate/relate` | `npx tsx scripts/fkskyo-cli.ts what-if --src RelateWasmEngine --pred GOVERNED_BY --target ADR0999` |
+| `query` | Compile bi-temporal TOON context via Relate WASM + Directed PPR within an exact BPE token budget | `npx tsx scripts/fkskyo-cli.ts query --scenario real-git-history --valid 2026-12-10 --budget 160` |
+| `diff` | Compute live Relate WASM Counterfactual Truth-Flip Diff between two knowledge dates | `npx tsx scripts/fkskyo-cli.ts diff --scenario arch-drift --valid 2026-12-05 --earlier 2026-12-05 --later 2026-12-08` |
+| `shortest` | Execute directed Cypher 25 `SHORTEST 1` causal proof path | `npx tsx scripts/fkskyo-cli.ts shortest --scenario compliance-swarm --src FraudAlert402 --dst SafeFallbackPlaybook` |
+| `cypher` | Execute arbitrary Cypher 25 directly on a seeded WASM scenario | `npx tsx scripts/fkskyo-cli.ts cypher --scenario real-git-history "MATCH (n) RETURN n.name LIMIT 10"` |
+| `import-git` | Ingest real `git log` + ADR markdown from a repo or file into Relate WASM | `npx tsx scripts/fkskyo-cli.ts import-git . --limit 30 --budget 160` |
+| `scale` | Run live Relate WASM hyperscale benchmark + Deletion-Minimal Witness proof | `npx tsx scripts/fkskyo-cli.ts scale --nodes 20000 --deg 3 --runs 8` |
+
+---
+
+## 7-Tool Stdio MCP Server (`scripts/fkskyo-mcp.ts`)
+
+Connect `fkskyo` directly to Claude Code, Claude Desktop, or Cursor over stdio JSON-RPC 2.0 (add `--persist ./memory.rl` to save ingested facts to a native `.rl` file):
+
+```json
+{
+  "mcpServers": {
+    "fkskyo": {
+      "command": "npx",
+      "args": ["tsx", "scripts/fkskyo-mcp.ts", "--persist", "./memory.rl"]
+    }
+  }
+}
+```
+
+| MCP Tool | Description |
+| :--- | :--- |
+| `compile_bitemporal_context` | Compiles active bi-temporal facts at `(valid_as_of, known_as_of)` into a budget-capped TOON context payload using Relate + Directed PPR. |
+| `shortest_causal_path` | Executes Cypher 25 `SHORTEST 1` directed causal path proofs between two entities at a given bi-temporal point. |
+| `counterfactual_truth_flip_diff` | Computes retracted and newly discovered facts plus downstream ripple between two knowledge dates (`earlier_known` → `later_known`). |
+| `ingest_fact_with_supersession` | Ingests a new bi-temporal fact, automatically retiring conflicting active edges and persisting incrementally when `--persist` is enabled. |
+| `prove_minimal_causal_witness` | Extracts an iterative deletion-minimal causal witness subgraph proving why an answer holds. |
+| `import_git_adr_history` | Parses markdown ADR headers and git history directly into the live bi-temporal Relate graph. |
+| `simulate_what_if_supersession` | Runs a rollback-safe native `@relate/relate` ACID `BEGIN → SIMULATE → ROLLBACK` blast-radius preview with zero persisted mutations. |
+
+---
+
+## REST API Reference (`server.ts`)
+
+The Express server (`server.ts`) exposes 6 endpoints powering the web UI:
+
+| Method & Path | Engine | Purpose |
+| :--- | :--- | :--- |
+| `GET /api/relate-adrs/search` | Native `@relate/relate` (`data/relate_full_adrs.rl`) | Side-by-side BM25 vs. bi-temporal `:SUPERSEDES*1..6` search with `validAsOf`, `area`, `limit`, live Cypher 25 queries, and real `o200k_base` BPE TOON vs. JSON token counts. |
+| `GET /api/relate-adrs/lineage/:id` | Native `@relate/relate` (`data/relate_full_adrs.rl`) | Returns full supersession predecessors, successors, and active downstream `:REFERENCES` dependents for any `ADR-XXXX`. |
+| `POST /api/relate-adrs/what-if` | Native `@relate/relate` (`BEGIN`/`ROLLBACK`) | Simulates superseding an active ADR on an isolated store copy, returns all impacted active `:REFERENCES` ADRs, edge counts (`before === after`), and matching SHA-256 hashes. |
+| `POST /api/what-if-acid` | Native `@relate/relate` (`BEGIN`/`ROLLBACK`) | Runs transactional ACID supersession what-if simulation on custom scenario graphs. |
+| `POST /api/agent-showdown` | Optional Gemini (`GEMINI_API_KEY`) | Runs a live side-by-side A/B prompt comparison (Flat RAG vs. `fkskyo` TOON context). |
+| `POST /api/extract-facts` | Optional Gemini (`GEMINI_API_KEY`) | Extracts structured bi-temporal triples from free-form incident notes or prose. |
+
+---
+
+## Architecture & Repository Structure
+
+```text
+fkskyo/
+├── server.ts                       # Express production + Vite dev server (native Node 22 ESM .ts)
+├── src/
+│   ├── App.tsx                     # 4-view shell (Verify, Time Travel, Cypher Lab, Benchmarks), ⌘K, themes
+│   ├── components/
+│   │   ├── FkskyoHeader.tsx        # Slim 56px 3-zone navigation header + mobile drawer
+│   │   ├── CompareView.tsx         # Verify view: Split Verdict Ledger + Cypher 25 / TOON slide-over sheet
+│   │   ├── AdrLineageGraph.tsx     # Interactive SVG :SUPERSEDES + :REFERENCES lineage constellation
+│   │   ├── CompilerWorkbench.tsx   # Time Travel scrubber + ACID ROLLBACK blast-radius studio
+│   │   ├── BlastRadiusGraph.tsx    # Radial :REFERENCES shockwave graph + Affected Active ADRs ledger
+│   │   ├── RelateKitView.tsx       # Live @relate/relate-wasm Cypher 25 X-Ray Lab + Local Kit drawer
+│   │   ├── IngestView.tsx          # Single-fact, bulk, Git/ADR, and prose ingestion studio
+│   │   ├── BenchmarksView.tsx      # 40-question frozen ledger, 94-ADR census, live Gemini showdown
+│   │   ├── CommandPalette.tsx      # ⌘K debounced 788-ADR search & studio command modal
+│   │   └── SakuraBackdrop.tsx      # Misty mountain sakura backdrop + 60fps pointer-reactive petal canvas
+│   ├── lib/
+│   │   ├── relateNativeStore.ts    # Native @relate/relate C-ABI queries, ACID ROLLBACK, ingest-repo
+│   │   ├── relateWasm.ts           # In-browser @relate/relate-wasm sync, Cypher 25, SHORTEST 1, diffs
+│   │   ├── fkskyoEngine.ts         # Bi-temporal evaluator, Directed PPR, exact-ceiling BPE TOON packer
+│   │   ├── gitAdrImporter.ts       # Markdown ADR & git history parser
+│   │   └── *.test.ts               # 45 unit, integration, ACID rollback, MCP, and adversarial QA tests
+│   └── data/                       # Scenario presets + frozen benchmark snapshots
+├── scripts/
+│   ├── fkskyo-cli.ts               # 9-command CLI (`ingest-repo`, `query-rl`, `what-if`, `scale`, ...)
+│   ├── fkskyo-mcp.ts               # 7-tool stdio JSON-RPC 2.0 MCP server
+│   ├── verify-judge.ts             # 1-command 6-layer fresh-checkout verification suite (0 API keys)
+│   ├── build-relate-stores.ts      # Builds committed data/*.rl stores with native indexes
+│   └── benchmark*.ts               # Reproducible 40-Q LLM, 94-ADR corpus, and endurance benchmarks
+├── data/                           # 3 committed native Relate .rl stores (788 real ADRs + enterprise + repo)
+├── bench/                          # Frozen 40-Q eval set, SHA-256 receipts, raw logs, endurance reports
+└── docs/DEVPOST_SUBMISSION.md      # Hackathon submission copy & 90-second demo script
+```
+
+---
+
+## Hosting & Production Deployment
+
+`fkskyo` runs a full-stack Express server (`server.ts`) backed by native `@relate/relate` bindings over `data/relate_full_adrs.rl`, so deploy it on any Node.js `>= 22` host (Google Cloud Run, Render, Railway, or Fly.io):
+
+```bash
+npm install
+npm run build
+NODE_ENV=production node server.ts   # binds to process.env.PORT || 3000 on 0.0.0.0
+```
+
+*(On Node 20, use `NODE_ENV=production npx tsx server.ts`.)* Live production deployment: **[https://fkskyo.ai.studio](https://fkskyo.ai.studio)**.
 
 ---
 
@@ -132,7 +260,7 @@ We prefer showing real measured boundaries over hiding failure cases:
 2. **Why Ad-Hoc LLM Cypher (Baseline C) Scored `50%` (20/40) and Filtered RAG (Baseline B) Scored `17.5%` (7/40):**
    - Even with the exact schema in its prompt, `gemini-3.5-flash-lite` reversed `:SUPERSEDES` direction (`(start)-[:SUPERSEDES*0..]->(active)` instead of `<-[:SUPERSEDES*1..6]-`) on **all 15** multi-hop questions (`0/15`) and produced **3** Cypher execution errors across 40 queries.
    - Static metadata filtering (`status != 'superseded'`) broke point-in-time historical audits (`2/10`) because ADRs that are superseded *today* were valid at earlier dates.
-3. **ADR Parser Header Assumptions:** `src/lib/gitAdrImporter.ts` and `ingest-repo` parse standard markdown ADR headers (`# ADR-...`, `Date:`, `Status:`, `Supersedes:`, `Superseded by:`) and git log streams. Free-form prose docs without structured headers require the optional LLM prose extractor (`Ingest → Extract Prose`).
+3. **ADR Parser Header Assumptions:** `src/lib/gitAdrImporter.ts` and `ingest-repo` parse standard markdown ADR headers (`# ADR-...`, `Date:`, `Status:`, `Supersedes:`, `Superseded by:`) and git log streams. Free-form prose docs without structured headers require the optional LLM prose extractor (`Cypher Lab → Ingest & Local Kit`).
 4. **Relate `.rl` Exclusive File Locks:** Native `@relate/relate` enforces exclusive writer locks on `.rl` files, meaning concurrent writers must serialize. To keep read-only queries unblocked and guarantee zero mutation of committed stores, `POST /api/relate-adrs/what-if` executes `conn.begin()` → simulate → `conn.rollback()` on an isolated temporary copy of `data/relate_full_adrs.rl` and hashes the committed store before and after (`storeSha256Before === storeSha256After`).
 5. **Gemini Model Availability:** During live benchmarking, `gemini-2.5-flash` returned HTTP `404 NOT_FOUND` (*"no longer available to new users"*) on our API key; we switched the default optional model to Google's active recommended `gemini-3.5-flash-lite` (configurable via `GEMINI_MODEL` in `.env`).
 
@@ -142,7 +270,7 @@ We prefer showing real measured boundaries over hiding failure cases:
 
 - **AI Coding Assistance:** **Gemini** was the sole AI coding assistant used during development for scaffolding, UI implementation, refactoring, test generation, and documentation drafting. All architecture decisions, Cypher 25 queries, benchmark harnesses, and live verification runs were engineered, reviewed, and tested by the author during the contest period.
 - **Starter Template Origin:** The repository was initialized from Google's `aistudio-repository-template` (React + Vite + Express starter shell). All Relate database integration (`@relate/relate`, `@relate/relate-wasm`), committed `.rl` stores, bi-temporal compiler, PPR/TOON engine, ACID what-if simulator, CLI, 7-tool MCP server, and benchmarks were built from scratch for this hackathon.
-- **Optional LLM Usage:** Optional features (`/api/agent-showdown`, `/api/extract-facts`, and live baseline generation in `npm run bench:llm`) call `gemini-3.5-flash-lite` via `@google/genai` when `GEMINI_API_KEY` is provided in `.env`. All core functionality, the 60-Second Proof Tour, `npm run bench:llm -- --replay`, CLI, MCP server, and `npm run verify:judge` operate 100% locally with zero API keys.
+- **Optional LLM Usage:** Optional features (`/api/agent-showdown`, `/api/extract-facts`, and live baseline generation in `npm run bench:llm`) call `gemini-3.5-flash-lite` via `@google/genai` when `GEMINI_API_KEY` is provided in `.env`. All core functionality—the 4 interactive web views (Verify, Time Travel, Cypher Lab, Benchmarks), `npm run bench:llm -- --replay`, CLI, 7-tool MCP server, and `npm run verify:judge`—operates 100% locally with zero API keys.
 - **Real Data Attribution:** `data/relate_full_adrs.rl` and `data/relate_full_adrs_source.json` were compiled from the public open-source Architecture Decision Records in [`github.com/relatedb/relate`](https://github.com/relatedb/relate) (`docs/adr/*.md`, Apache-2.0).
 
 ---

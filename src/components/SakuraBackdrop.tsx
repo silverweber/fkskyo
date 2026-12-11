@@ -6,7 +6,7 @@ interface SakuraBackdropProps {
   theme: StudioTheme;
 }
 
-const WALLPAPER_SRC = '/assets/aistudio/Gemini_Generated_Image_6rq1106rq1106rq1_fa807211.png';
+const WALLPAPER_SRC = '/sakura-mountain-bg.png';
 
 const DAYLIGHT_SHADES = ['#FADADD', '#F7B7C9', '#F299B4', '#FFEBF0'] as const;
 const MOONLIT_SHADES = ['#F9C8DA', '#F4A6C2', '#E882A9', '#FFEAF2'] as const;
