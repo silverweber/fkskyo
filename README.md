@@ -2,6 +2,8 @@
 
 **Never cite a dead architecture decision again.**
 
+**Live Demo:** [https://fkskyo.ai.studio](https://fkskyo.ai.studio)
+
 When teams and AI coding assistants search old engineering docs, normal keyword search often pulls up **outdated decisions that were already replaced**. `fkskyo` loads your Architecture Decision Records (ADRs) into a local **Relate by Neo4j** graph so it can follow replacement chains, answer what was true on any past date, and preview what breaks before you replace an active rule — all offline in milliseconds.
 
 Tested out of the box on **all 788 real ADRs** from [`relatedb/relate`](https://github.com/relatedb/relate). **No API keys, Docker, or external database needed.**
